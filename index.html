@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mẹ Hảo</title>
+<meta name="theme-color" content="#FFD23F">
+<meta name="apple-mobile-web-app-title" content="Mẹ Hảo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav aria-label="Các mục">
+  <div class="brand">Mẹ Hảo</div>
+  <div class="tabs">
+    <a href="#nhac">Nghe nhạc</a>
+    <a href="#hoi-ai">Hỏi AI</a>
+  </div>
+  <div class="extras">
+    <div class="caption">Chức năng phụ</div>
+    <a href="#danh-gia">Đánh giá</a>
+    <a href="#thanh-tich">Thành tích</a>
+    <a href="#sao-luu">Sao lưu</a>
+  </div>
+</nav>
+<main>
+  <section id="view-nhac">
+    <h1>Nghe nhạc</h1>
+    <p>Bấm “Nghe” để mở bài trong YouTube Music.</p>
+    <form id="add-form">
+      <input id="add-input" aria-label="Tên bài hát, câu gợi nhớ hoặc link" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
+      <button class="primary">Thêm vào danh sách</button>
+    </form>
+    <p id="message" class="error" role="status"></p>
+    <ul id="songs"></ul>
+    <p id="empty">Danh sách đang trống. Nhập tên một bài để bắt đầu.</p>
+  </section>
+  <section id="view-hoi-ai" hidden>
+    <h1>Hỏi AI</h1>
+    <p>Con nói câu hỏi, bố mẹ hỏi giúp bằng tài khoản Claude của mình. Cả nhà có 10 câu mỗi ngày.</p>
+    <p class="lead"><a class="primary" href="https://claude.ai/artifact/Ah4y5Kr26FruoAu2ZtGamf" target="_blank" rel="noopener">Mở trang Hỏi AI</a></p>
+    <p>Trang này chỉ mở được khi bố mẹ đã đăng nhập Claude. Tài khoản Claude dành cho người từ 18 tuổi, nên con không tự dùng trang này.</p>
+  </section>
+  <section id="view-danh-gia" hidden>
+    <h1 id="review-title">Đánh giá hôm nay</h1>
+    <div class="days">
+      <button type="button" class="quiet" id="review-prev">Hôm trước</button>
+      <span id="review-date"></span>
+      <button type="button" class="quiet" id="review-next">Hôm sau</button>
+    </div>
+    <p id="review-score" role="status"></p>
+    <p id="review-message" class="error" role="status"></p>
+    <ul id="review-items"></ul>
+    <h2>Cả tuần</h2>
+    <div id="review-week"></div>
+  </section>
+  <section id="view-thanh-tich" hidden>
+    <div class="head">
+      <div><h1>Thành tích học tập</h1><p>Xếp theo năm học.</p></div>
+      <button type="button" class="primary" id="award-add">Thêm thành tích</button>
+    </div>
+    <form id="award-form" hidden>
+      <label>Tên thành tích<input id="award-title" maxlength="200" autocomplete="off" placeholder="Ví dụ: Học sinh giỏi học kỳ 1"></label>
+      <label>Năm học<select id="award-year"></select></label>
+      <label>Loại<select id="award-kind"><option>Danh hiệu</option><option>Cuộc thi</option><option>Điểm số</option><option>Năng khiếu</option><option>Tiến bộ</option></select></label>
+      <label>Ghi chú<input id="award-note" maxlength="500" autocomplete="off"></label>
+      <label><span id="award-file-label">Ảnh hoặc PDF giấy khen</span><input id="award-file" type="file" accept="image/*,application/pdf"></label>
+      <div class="actions"><button class="primary" id="award-save">Lưu</button><button type="button" class="quiet" id="award-cancel">Hủy</button></div>
+    </form>
+    <p id="award-message" class="error" role="status"></p>
+    <div id="award-list"></div>
+    <p id="award-empty">Chưa có thành tích nào. Bấm “Thêm thành tích” để ghi mục đầu tiên.</p>
+  </section>
+  <section id="view-sao-luu" hidden>
+    <h1>Sao lưu</h1>
+    <p>Dữ liệu chỉ nằm trên máy này. Hãy sao lưu thường xuyên, và dùng tệp sao lưu để chuyển sang máy khác.</p>
+    <div class="actions lead">
+      <button type="button" class="primary" id="backup-save">Tạo tệp sao lưu</button>
+      <label class="quiet file-button">Khôi phục từ tệp<input id="backup-file" type="file" accept=".json,application/json"></label>
+    </div>
+    <p id="backup-message" role="status"></p>
+  </section>
+</main>
+<div id="toast" hidden><span id="toast-text"></span><button id="undo" type="button">Hoàn tác</button></div>
+<script src="ui.js"></script>
+<script src="music.js"></script>
+<script src="music-view.js"></script>
+<script src="review.js"></script>
+<script src="review-view.js"></script>
+<script src="awards.js"></script>
+<script src="awards-view.js"></script>
+<script src="backup.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
