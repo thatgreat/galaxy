@@ -1,6 +1,6 @@
 // Màn hình Giải trí: xem video của một kênh, mỗi lượt có hạn giờ rồi phải nghỉ.
 (() => {
-  const WATCH = 10 * 60; // số giây được xem trong một lượt
+  const WATCH = 5 * 60; // số giây được xem trong một lượt
   const REST = 60 * 60; // số giây phải nghỉ trước lượt sau
   const KEY = 'mehao.fun';
   const now = () => Date.now() / 1000;
