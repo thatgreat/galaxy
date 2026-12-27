@@ -2,7 +2,7 @@
 
 Ứng dụng web cho gia đình, cài được lên màn hình chính của iPad, iPhone và Android.
 
-- **Nghe nhạc:** tìm bài trên YouTube, nghe thử, xác nhận đúng rồi lưu. Bấm để phát ngay trong ứng dụng bằng trình phát của YouTube, hết bài tự sang bài kế tiếp.
+- **Nghe nhạc:** tìm bài trên YouTube, nghe thử, xác nhận đúng rồi lưu. Bấm để phát ngay trong ứng dụng bằng trình phát của YouTube, hết bài tự sang bài kế tiếp. Chọn được nhiều bài và xếp thứ tự muốn nghe.
 - **Hỏi AI:** mở trang riêng để bố mẹ hỏi bằng tài khoản Claude của mình.
 - **Đánh giá:** ghi năm mục mỗi ngày, xem cả tuần.
 - **Thành tích:** lưu theo năm học, kèm ảnh hoặc PDF giấy khen.

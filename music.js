@@ -1,6 +1,7 @@
 // Danh sách bài hát: dữ liệu và link, không đụng tới giao diện.
 const Music = (() => {
   const KEY = 'mehao.songs';
+  const QUEUE = 'mehao.queue';
   const HOSTS = ['music.youtube.com', 'www.youtube.com', 'youtube.com', 'm.youtube.com', 'youtu.be'];
 
   // Trả về link YouTube Music nếu text là link YouTube tới một bài hoặc danh sách phát, không thì null.
@@ -18,17 +19,22 @@ const Music = (() => {
 
   const looksLikeLink = (text) => /^https?:\/\//i.test(text.trim());
 
-  function load() {
+  function read(key) {
     try {
-      const songs = JSON.parse(localStorage.getItem(KEY));
-      return Array.isArray(songs) ? songs : [];
+      const value = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(value) ? value : [];
     } catch { return []; }
   }
 
   // false khi máy không cho lưu (bộ nhớ đầy hoặc duyệt web riêng tư).
-  function save(songs) {
-    try { localStorage.setItem(KEY, JSON.stringify(songs)); return true; } catch { return false; }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
   }
 
-  return { parseLink, looksLikeLink, load, save };
+  return {
+    parseLink, looksLikeLink,
+    load: () => read(KEY), save: (songs) => write(KEY, songs),
+    // Mã các bài đã chọn, theo thứ tự muốn nghe.
+    loadQueue: () => read(QUEUE), saveQueue: (ids) => write(QUEUE, ids),
+  };
 })();

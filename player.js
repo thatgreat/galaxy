@@ -4,7 +4,7 @@ const Player = (() => {
   // Trang xem trước trong Claude và tệp mở trực tiếp không nhúng được YouTube: link sẽ mở YouTube Music như thường.
   const allowed = !window.claude && /^https?:$/.test(location.protocol);
   const videoId = (link) => new URL(link).searchParams.get('v');
-  let api = false, failed = false, seeking = false, player = null, ready = false, current = null, onEnd = null;
+  let api = false, failed = false, seeking = false, player = null, ready = false, current = null, list = null, skip = null;
 
   if (allowed) {
     // Bấm nghe trước khi trình phát tải xong thì bài sẽ phát ngay khi tải xong.
@@ -12,12 +12,16 @@ const Player = (() => {
     document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { failed = true; if (current) showError(); } }));
   }
 
-  // Trả về false chỉ khi trang không nhúng được YouTube, để link tự mở ra ngoài.
-  function play(song, ended = null) {
+  const canPlay = (link) => allowed && Boolean(link && videoId(link));
+
+  // Trả về false khi không phát được trong trang, để link tự mở ra ngoài.
+  // songList (nếu có) cho biết bài trước, bài sau: has(-1 hoặc 1) và go(-1 hoặc 1).
+  function play(song, songList = null) {
+    if (!canPlay(song.link)) return false;
     const id = videoId(song.link);
-    if (!allowed || !id) return false;
+    clearTimeout(skip);
     current = song;
-    onEnd = ended;
+    list = songList;
     $('player-title').textContent = song.name;
     $('player-error').replaceChildren();
     $('player').hidden = false;
@@ -27,8 +31,24 @@ const Player = (() => {
     if (failed) showError();
     else if (ready) player.loadVideoById(id);
     else if (api && !player) create(id);
+    changed();
     return true;
   }
+
+  // Bật hoặc tắt nút Bài trước, Bài sau theo danh sách đang phát.
+  function refresh() {
+    $('player-prev').hidden = $('player-next').hidden = !list;
+    $('player-prev').disabled = !list || !list.has(-1);
+    $('player-next').disabled = !list || !list.has(1);
+  }
+
+  function changed() {
+    refresh();
+    dispatchEvent(new Event('player-change'));
+  }
+
+  $('player-prev').onclick = () => { if (list && list.has(-1)) list.go(-1); };
+  $('player-next').onclick = () => { if (list && list.has(1)) list.go(1); };
 
   const clock = (seconds) => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 
@@ -71,20 +91,28 @@ const Player = (() => {
         },
         onStateChange: (e) => {
           showPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
-          if (e.data === YT.PlayerState.ENDED && current && onEnd) onEnd();
+          if (e.data === YT.PlayerState.ENDED && current && list && list.has(1)) list.go(1);
         },
-        onError: () => { if (current) showError(); },
+        // Bài bị chặn nhúng: báo lỗi rồi tự sang bài kế tiếp sau 5 giây.
+        onError: () => {
+          if (!current) return;
+          showError();
+          clearTimeout(skip);
+          skip = setTimeout(() => { if (list && list.has(1)) list.go(1); }, 5000);
+        },
       },
     });
   }
 
   function close() {
     if (ready) player.stopVideo();
-    current = onEnd = null;
+    clearTimeout(skip);
+    current = list = null;
     $('player').hidden = true;
     document.body.classList.remove('playing');
+    changed();
   }
 
   $('player-close').onclick = close;
-  return { play, close, isPlaying: (link) => Boolean(current) && current.link === link };
+  return { allowed, canPlay, play, refresh, close, isPlaying: (link) => Boolean(current) && current.link === link };
 })();

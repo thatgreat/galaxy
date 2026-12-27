@@ -13,13 +13,85 @@
   const button = (className, textContent, onclick, label) => el('button', { type: 'button', className, textContent, onclick, ...(label && { label }) });
   const opener = (link, text, props) => el('a', { href: link, target: '_blank', rel: 'noopener', textContent: text, ...props });
 
-  // Phát một bài trong danh sách, hết bài thì tự sang bài có link kế tiếp.
-  function playFrom(id) {
-    const song = songs.find((s) => s.id === id);
-    return Boolean(song) && Player.play(song, () => {
-      const next = songs.slice(songs.findIndex((s) => s.id === id) + 1).find((s) => s.link);
-      if (next) playFrom(next.id);
-    });
+  // Phát lần lượt từ một bài. songsInOrder được gọi lại mỗi lần chuyển bài, nên đổi thứ tự khi đang nghe vẫn đúng.
+  function playFrom(id, songsInOrder) {
+    let at = 0;
+    const list = {
+      target(step) {
+        const items = songsInOrder().filter((s) => Player.canPlay(s.link));
+        const found = items.findIndex((s) => s.id === id);
+        if (found >= 0) at = found;
+        // Bài đang nghe vừa bị bỏ khỏi danh sách: bài kế tiếp đã dồn lên đúng chỗ của nó.
+        return items[found >= 0 || step < 0 ? at + step : at];
+      },
+      has: (step) => Boolean(list.target(step)),
+      go(step) {
+        const song = list.target(step);
+        id = song.id;
+        Player.play(song, list);
+      },
+    };
+    const first = songsInOrder().find((s) => s.id === id);
+    return Boolean(first) && Player.play(first, list);
+  }
+
+  // --- Chọn nhiều bài và xếp thứ tự nghe ---
+  let queue = Music.loadQueue();
+  const queued = () => queue.map((id) => songs.find((s) => s.id === id)).filter((s) => s && Player.canPlay(s.link));
+
+  function setQueue(ids) {
+    queue = ids;
+    if (!Music.saveQueue(queue)) say('Máy không cho lưu thứ tự các bài đã chọn.');
+    renderQueue();
+  }
+
+  const toggle = (id) => setQueue(queue.includes(id) ? queue.filter((x) => x !== id) : [...queue, id]);
+
+  function move(id, step) {
+    const ids = queued().map((s) => s.id);
+    const at = ids.indexOf(id);
+    [ids[at], ids[at + step]] = [ids[at + step], ids[at]];
+    setQueue(ids);
+    // Danh sách vừa vẽ lại: trả con trỏ về đúng bài để bấm tiếp được.
+    const row = $('queue').children[at + step];
+    (row.querySelector(step < 0 ? '.up:enabled' : '.down:enabled') || row.querySelector('button:enabled')).focus();
+  }
+
+  function queueRow(song, i, all) {
+    const up = button('quiet up', 'Lên', () => move(song.id, -1), 'Đưa ' + song.name + ' lên trước');
+    const down = button('quiet down', 'Xuống', () => move(song.id, 1), 'Đưa ' + song.name + ' xuống sau');
+    up.disabled = i === 0;
+    down.disabled = i === all.length - 1;
+    const row = el('li', {},
+      el('span', { className: 'order', textContent: i + 1 }),
+      el('div', { className: 'name' }, song.name),
+      el('div', { className: 'actions' }, up, down, button('quiet', 'Bỏ', () => toggle(song.id), 'Bỏ chọn ' + song.name)));
+    if (Player.isPlaying(song.link)) row.setAttribute('aria-current', 'true');
+    return row;
+  }
+
+  // Chỉ vẽ lại phần đã chọn, không đụng tới ô đang sửa tên trong danh sách bài.
+  function renderQueue() {
+    const list = queued();
+    $('queue-box').hidden = !list.length;
+    $('queue-play').textContent = 'Phát ' + list.length + ' bài theo thứ tự';
+    $('queue').replaceChildren(...list.map(queueRow));
+    for (const pick of $('songs').querySelectorAll('.pick')) {
+      const at = list.findIndex((s) => s.id === pick.dataset.id);
+      pick.textContent = at < 0 ? 'Chọn' : 'Đã chọn ' + (at + 1);
+      pick.setAttribute('aria-pressed', at >= 0);
+    }
+    Player.refresh();
+  }
+
+  $('queue-play').onclick = () => playFrom(queued()[0].id, queued);
+  $('queue-clear').onclick = () => setQueue([]);
+  addEventListener('player-change', renderQueue);
+
+  function pickButton(song) {
+    const pick = button('quiet pick', 'Chọn', () => toggle(song.id), 'Chọn ' + song.name + ' để nghe theo thứ tự');
+    pick.dataset.id = song.id;
+    return pick;
   }
 
   function songRow(song) {
@@ -27,10 +99,11 @@
     name.append(el('small', { textContent: song.link ? song.channel || '' : 'Chưa chọn đúng bài' }));
     return el('li', {},
       song.link
-        ? opener(song.link, 'Nghe', { className: 'play', label: 'Nghe ' + song.name, onclick: (e) => { if (playFrom(song.id)) e.preventDefault(); } })
+        ? opener(song.link, 'Nghe', { className: 'play', label: 'Nghe ' + song.name, onclick: (e) => { if (playFrom(song.id, () => songs)) e.preventDefault(); } })
         : button('primary', 'Chọn bài', () => search(song.name, song.id), 'Chọn bài cho ' + song.name),
       name,
       el('div', { className: 'actions' },
+        ...(Player.canPlay(song.link) ? [pickButton(song)] : []),
         button('quiet', 'Sửa', () => { editing = song.id; render(); $('edit-name').focus(); }, 'Sửa ' + song.name),
         button('quiet', 'Xóa', () => remove(song), 'Xóa ' + song.name)));
   }
@@ -138,11 +211,13 @@
   function render() {
     $('songs').replaceChildren(...songs.map((s) => (s.id === editing ? editRow(s) : songRow(s))));
     $('empty').hidden = songs.length > 0;
+    renderQueue();
   }
 
   async function remove(song) {
     if (!await confirmDelete(song.name)) return;
     if (Player.isPlaying(song.link)) Player.close();
+    if (queue.includes(song.id)) toggle(song.id);
     update(songs.filter((s) => s.id !== song.id));
   }
 
@@ -169,6 +244,6 @@
     $('link-name').focus();
   };
 
-  addEventListener('storage', () => { songs = Music.load(); render(); });
+  addEventListener('storage', () => { songs = Music.load(); queue = Music.loadQueue(); render(); });
   render();
 })();

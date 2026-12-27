@@ -29,13 +29,21 @@
 <main>
   <section id="view-nhac">
     <h1>Nghe nhạc</h1>
-    <p>Tìm bài, nghe thử cho đúng rồi mới lưu. Bấm “Nghe” để phát ngay tại đây.</p>
+    <p>Tìm bài, nghe thử cho đúng rồi mới lưu. Bấm “Nghe” để phát ngay, hoặc “Chọn” nhiều bài để nghe theo thứ tự.</p>
     <form id="add-form">
       <input id="add-input" aria-label="Tên bài hát, câu gợi nhớ hoặc link" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
       <button class="primary">Tìm bài</button>
     </form>
     <p id="message" class="error" role="status"></p>
     <div id="picker" aria-live="polite"></div>
+    <div id="queue-box" hidden>
+      <h2>Các bài sẽ nghe</h2>
+      <ol id="queue"></ol>
+      <div class="actions">
+        <button type="button" class="primary" id="queue-play">Phát theo thứ tự</button>
+        <button type="button" class="quiet" id="queue-clear">Bỏ chọn hết</button>
+      </div>
+    </div>
     <ul id="songs"></ul>
     <p id="empty">Danh sách đang trống. Nhập tên một bài để bắt đầu.</p>
   </section>
@@ -91,7 +99,9 @@
     <strong id="player-title"></strong>
     <button type="button" class="quiet" id="player-close">Tắt nhạc</button>
     <div class="track">
+      <button type="button" class="quiet" id="player-prev" aria-label="Bài trước" title="Bài trước" hidden>«</button>
       <button type="button" class="play-toggle" id="player-toggle">Phát</button>
+      <button type="button" class="quiet" id="player-next" aria-label="Bài sau" title="Bài sau" hidden>»</button>
       <input type="range" id="player-seek" min="0" max="1" value="0" step="1" aria-label="Vị trí trong bài" disabled>
       <span id="player-time">0:00 / 0:00</span>
     </div>

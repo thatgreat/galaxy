@@ -33,7 +33,7 @@ button:disabled { opacity: .45; cursor: default; }
 .play::before { content: ""; border: solid transparent; border-width: 7px 0 7px 12px; border-left-color: var(--ink); }
 .error { min-height: 24px; margin: 8px 0; font-weight: 600; color: #B3202C; }
 
-ul { list-style: none; margin: 0; padding: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
 li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .name { flex: 1 1 180px; font-weight: 700; overflow-wrap: anywhere; }
 .name small { display: block; font-size: 14px; font-weight: 400; color: #5A566E; }
@@ -41,6 +41,15 @@ li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14
 li form { flex: 1 1 100%; }
 li label { flex: 1 1 260px; display: grid; gap: 6px; font-weight: 600; }
 li form .actions { flex: 1 1 100%; }
+
+#queue-box { margin: 20px 0 28px; padding: 22px; border-radius: 18px; background: var(--quiet); }
+#queue-box h2 { margin-top: 0; }
+#queue-box > .actions { flex-wrap: wrap; margin-top: 18px; }
+#queue-box .quiet { background: #fff; }
+#queue-box .quiet:enabled:hover { background: var(--line); }
+#queue li[aria-current] .name { color: var(--blue); }
+.order { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--yellow); font-weight: 700; }
+.pick[aria-pressed=true] { background: var(--blue); color: #fff; }
 
 h2 { margin: 28px 0 14px; font-size: 22px; line-height: 1.2; }
 section > p { max-width: 65ch; }
@@ -114,9 +123,11 @@ dialog .actions { justify-content: flex-end; }
   .tabs a { flex: 1; min-height: 52px; font-size: 17px; }
   h1 { font-size: 32px; }
   #player { grid-column: 1; }
-  .now { padding: 10px 14px; gap: 6px 10px; }
+  .now { padding: 4px 12px; gap: 2px 10px; }
   .now strong { flex: 1 1 100%; font-size: 16px; }
-  .now .quiet { order: 1; min-height: 40px; }
-  .track { flex-wrap: wrap; justify-content: space-between; gap: 0 10px; }
+  .now > .quiet { order: 1; min-height: 40px; }
+  .track .quiet { padding: 0 12px; }
+  .play-toggle { width: 64px; }
+  .track { flex-wrap: wrap; justify-content: space-between; gap: 0 4px; }
   .track input { order: 1; flex: 1 1 100%; }
 }
