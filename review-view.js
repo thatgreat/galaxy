@@ -22,25 +22,12 @@
       }));
     }
     const step = (n) => () => put(item.id, Math.min(1440, Math.max(0, (value || 0) + n)));
-    // Số lấy từ Cài đặt của iPad thường lẻ, nên cho gõ thẳng.
-    if (item.typed) {
-      const input = el('input', { type: 'number', id: item.id + '-minutes', min: 0, max: 1440, inputMode: 'numeric', placeholder: 'Số phút', value: value === undefined ? '' : value, label: 'Số phút, ' + item.name });
-      if (value !== undefined && !Review.met(item, value)) input.className = 'over';
-      input.onchange = () => put(item.id, input.value === '' ? undefined : Math.min(1440, Math.max(0, Math.round(Number(input.value)))));
-      return el('div', { className: 'minutes' }, input, 'phút');
-    }
     const text = el('strong', { textContent: value === undefined ? 'Chưa ghi' : value + ' phút' });
     if (value !== undefined && !Review.met(item, value)) text.className = 'over';
     return el('div', { className: 'minutes' },
       el('button', { type: 'button', className: 'quiet', id: item.id + '-less', textContent: '−15', label: 'Bớt 15 phút, ' + item.name, onclick: step(-15) }),
       text,
       el('button', { type: 'button', className: 'quiet', id: item.id + '-more', textContent: '+15', label: 'Thêm 15 phút, ' + item.name, onclick: step(15) }));
-  }
-
-  // Chỉ là thời gian mở ứng dụng này. Trang web không đọc được tổng thời gian của cả iPad.
-  function showUsage() {
-    const minutes = Math.floor(Usage.seconds(shown) / 60);
-    $('usage').textContent = 'Tự đếm: riêng Galaxy đã mở ' + minutes + ' phút trên máy này.';
   }
 
   function render() {
@@ -53,8 +40,7 @@
     $('review-next').disabled = shown >= today;
     $('review-score').textContent = `Đã đạt ${Review.score(day)} trên ${Review.ITEMS.length} mục.`;
     $('review-items').replaceChildren(...Review.ITEMS.map((item) => el('li', {},
-      el('div', { className: 'name' }, item.name, el('small', { textContent: item.note }), ...(item.id === 'screen' ? [el('small', { id: 'usage' })] : [])), control(item, day[item.id]))));
-    showUsage();
+      el('div', { className: 'name' }, item.name, el('small', { textContent: item.note })), control(item, day[item.id]))));
     const monday = addDays(date, -((date.getDay() + 6) % 7));
     $('review-week').replaceChildren(...WEEK.map((name, i) => {
       const key = dayKey(addDays(monday, i));
@@ -80,7 +66,6 @@
     const today = dayKey(new Date());
     if (!document.hidden && today !== lastToday) { lastToday = today; shown = today; render(); }
   });
-  addEventListener('usage', showUsage);
   addEventListener('storage', () => { days = Review.load(); render(); });
   render();
 })();
