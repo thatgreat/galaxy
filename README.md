@@ -22,7 +22,7 @@ Vào [vercel.com/new](https://vercel.com/new), chọn kho mã này, để Framew
 
 Mở https://me-hao.vercel.app bằng Safari, chọn Chia sẻ, rồi "Thêm vào MH chính".
 
-Hoặc mở https://me-hao.vercel.app/me-hao.mobileconfig bằng Safari, chọn Cho phép, rồi vào Cài đặt > Đã tải về hồ sơ > Cài đặt. Tệp này chỉ thêm biểu tượng vào màn hình chính. Gỡ trong Cài đặt > Cài đặt chung > Quản lý VPN & Thiết bị.
+Hoặc mở https://me-hao.vercel.app/galaxy.mobileconfig bằng Safari, chọn Cho phép, rồi vào Cài đặt > Đã tải về hồ sơ > Cài đặt. Tệp này chỉ thêm biểu tượng vào màn hình chính. Gỡ trong Cài đặt > Cài đặt chung > Quản lý VPN & Thiết bị.
 
 ## Bật tìm bài hát
 

@@ -2,7 +2,19 @@
   "headers": [
     {
       "source": "/galaxy.mobileconfig",
-      "headers": [{ "key": "Content-Type", "value": "application/x-apple-aspen-config" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/x-apple-aspen-config"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/me-hao.mobileconfig",
+      "destination": "/galaxy.mobileconfig",
+      "permanent": false
     }
   ]
 }
