@@ -6,7 +6,7 @@
 - **Học tập:** xem video theo môn ngay trong ứng dụng, có phụ đề tiếng Việt. Hiện có môn Sinh học từ kênh Amoeba Sisters. Cần khóa YouTube API như phần tìm bài hát.
 - **Đánh giá:** ghi năm mục mỗi ngày, xem cả tuần.
 - **Thành tích:** lưu theo năm học, kèm ảnh hoặc PDF giấy khen.
-- **Sao lưu:** xuất và khôi phục toàn bộ dữ liệu bằng một tệp.
+- **Sao lưu (đã ẩn khỏi menu):** mở thẳng địa chỉ `#sao-luu` để xuất và khôi phục toàn bộ dữ liệu bằng một tệp.
 
 Dữ liệu chỉ nằm trong trình duyệt của từng máy. Khi tìm bài hát, chỉ câu tìm được gửi tới YouTube.
 
