@@ -135,7 +135,7 @@ dialog .actions { justify-content: flex-end; }
   .extras { flex-wrap: wrap; gap: 0; }
   .caption { flex: 1 1 100%; }
   nav .extras a { padding: 0 12px; }
-  .tabs a { flex: 1; min-height: 52px; font-size: 17px; }
+  .tabs a { flex: 1 1 auto; justify-content: center; min-height: 52px; padding: 0 10px; font-size: 16px; white-space: nowrap; }
   h1 { font-size: 32px; }
   #player { grid-column: 1; }
   .now { padding: 4px 12px; gap: 2px 10px; }
