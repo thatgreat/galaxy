@@ -16,5 +16,9 @@
       "destination": "/galaxy.mobileconfig",
       "permanent": false
     }
+  ],
+  "alias": [
+    "me-hao.vercel.app",
+    "galaxy-gia-dinh.vercel.app"
   ]
 }
