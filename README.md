@@ -26,7 +26,7 @@ Hoặc mở https://me-hao.vercel.app/me-hao.mobileconfig bằng Safari, chọn 
 
 ## Bật tìm bài hát
 
-`api/tim-bai.js` cần khóa YouTube Data API. YouTube cho [100 lượt tìm mỗi ngày](https://developers.google.com/youtube/v3/determine_quota_cost).
+`api/tim-bai.js` cần khóa YouTube Data API. YouTube cho [100 lượt tìm mỗi ngày](https://developers.google.com/youtube/v3/determine_quota_cost), mỗi bài tìm tốn 2 lượt (nhóm YouTube và nhóm YouTube Music), nên được khoảng 50 lần tìm mỗi ngày.
 
 1. Tạo dự án trong [Google Cloud Console](https://console.cloud.google.com/apis/library/youtube.googleapis.com) và bật YouTube Data API v3.
 2. Tạo khóa API, giới hạn khóa chỉ dùng cho YouTube Data API v3.

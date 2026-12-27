@@ -48,6 +48,7 @@ section > p { max-width: 65ch; }
 
 #picker:not(:empty) { margin: 20px 0 28px; padding: 22px; border-radius: 18px; background: #FFF3C4; }
 #picker h2 { margin-top: 0; }
+#picker h3 { margin: 18px 0 0; font-size: 17px; }
 #picker form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
 #picker label { flex: 1 1 220px; display: grid; gap: 6px; font-weight: 600; }
 #picker input { width: 100%; font-weight: 400; }

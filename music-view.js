@@ -57,13 +57,17 @@
   let running = null;
 
   const ERRORS = {
-    unavailable: 'Chưa dùng được phần tìm bài ở đây.',
+    unavailable: 'Ứng dụng chưa có khóa YouTube nên chưa tìm bài được. Bố mẹ cần thêm khóa một lần.',
     offline: 'Không có mạng nên chưa tìm được.',
     not_granted: 'Cần cho phép trang này dùng Claude thì mới tìm được.',
     rate_limited: 'Đã hết lượt tìm. Hãy thử lại sau.',
   };
 
+  let timer = null, searched = '';
+
   function closePicker() {
+    clearTimeout(timer);
+    searched = '';
     if (running) running.abort();
     running = null;
     $('picker').replaceChildren();
@@ -110,21 +114,24 @@
     return el('div', {}, form, row);
   }
 
-  async function search(text, replaceId = null) {
+  async function search(text, replaceId = null, typing = false) {
     closePicker();
+    searched = text;
     say('');
     const mine = running = new AbortController();
     const title = el('h2', { textContent: 'Đang tìm “' + text + '”…', tabIndex: -1 });
     const body = el('div', {}, el('p', { textContent: 'Có thể mất tới một phút.' }));
     $('picker').append(title, body, button('quiet', 'Đóng', closePicker));
-    title.focus();
-    let items = [], problem = '';
-    try { items = await MusicSearch.find(text, mine.signal); } catch (e) { problem = ERRORS[e && e.code] || 'Chưa tìm được. Hãy thử lại.'; }
+    if (!typing) title.focus();
+    let found = { youtube: [], music: [] }, problem = '';
+    try { found = await MusicSearch.find(text, mine.signal); } catch (e) { problem = ERRORS[e && e.code] || 'Chưa tìm được. Hãy thử lại.'; }
     if (running !== mine) return;
+    const group = (name, items) => (items.length ? [el('h3', { textContent: name }), el('ul', {}, ...items.map((i) => resultRow(i, replaceId)))] : []);
+    const lists = [...group('YouTube', found.youtube), ...group('YouTube Music', found.music)];
     const byHand = el('p', {}, 'Không thấy đúng bài? ', opener('https://music.youtube.com/search?q=' + encodeURIComponent(text), 'Tìm trong YouTube Music'), ', rồi dán link vào đây.');
-    title.textContent = items.length ? 'Chọn đúng bài' : problem ? 'Chưa tìm được bài' : 'Không thấy bài nào khớp';
-    body.replaceChildren(...(items.length
-      ? [el('p', { textContent: 'Bấm “Nghe thử” để kiểm tra, rồi quay lại lưu bài đúng.' }), el('ul', {}, ...items.map((i) => resultRow(i, replaceId)))]
+    title.textContent = lists.length ? 'Chọn đúng bài' : problem ? 'Chưa tìm được bài' : 'Không thấy bài nào khớp';
+    body.replaceChildren(...(lists.length
+      ? [el('p', { textContent: 'Bấm “Nghe thử” để kiểm tra, rồi lưu bài đúng.' }), ...lists]
       : [el('p', { textContent: problem || 'Hãy thử thêm tên ca sĩ, hoặc ghi một câu khác trong bài.' })]), byHand, linkForm(replaceId));
   }
 
@@ -138,6 +145,16 @@
     if (Player.isPlaying(song.link)) Player.close();
     update(songs.filter((s) => s.id !== song.id));
   }
+
+  // Tự tìm khi ngừng gõ một giây, để không tốn lượt tìm cho từng chữ.
+  $('add-input').oninput = () => {
+    if (!MusicSearch.live) return;
+    clearTimeout(timer);
+    const text = $('add-input').value.trim();
+    if (!text) return closePicker();
+    if (text.length < 3 || Music.looksLikeLink(text) || text === searched) return;
+    timer = setTimeout(() => search(text, null, true), 1000);
+  };
 
   $('add-form').onsubmit = (e) => {
     e.preventDefault();
