@@ -5,7 +5,7 @@ const Review = (() => {
   const ITEMS = [
     { id: 'homework', name: 'Làm bài tập', note: 'Bài trên lớp và bài về nhà', options: THREE },
     { id: 'screen', name: 'Xem tivi, dùng điện thoại, iPad', note: 'Mức đã thống nhất: tối đa 90 phút', max: 90 },
-    { id: 'sleep', name: 'Ngủ đúng giờ, không để máy trong phòng', note: 'Ghi vào buổi tối', options: [['Có', 2], ['Không', 0]] },
+    { id: 'sleep', name: 'Dậy đi học đúng giờ', note: 'Ghi vào buổi sáng', options: [['Có', 2], ['Không', 0]] },
     { id: 'chores', name: 'Việc nhà được giao', note: 'Rửa bát, gấp quần áo', options: THREE },
     { id: 'active', name: 'Đọc sách hoặc vận động', note: 'Mục tiêu: ít nhất 30 phút', min: 30 },
   ];
