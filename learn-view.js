@@ -86,7 +86,7 @@
   let loading = false;
   async function load() {
     if (videos || loading) return;
-    if (!Player.allowed) return say('Bản này không xem được video. Hãy mở ', outside('https://me-hao.vercel.app/#hoc-tap', 'ứng dụng chính thức'), '.');
+    if (!Player.allowed) return say('Bản này không xem được video. Hãy mở ', outside('https://galaxy-gia-dinh.vercel.app/#hoc-tap', 'ứng dụng chính thức'), '.');
     loading = true;
     say('Đang tải danh sách video…');
     try {

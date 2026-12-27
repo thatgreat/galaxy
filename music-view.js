@@ -48,7 +48,7 @@
   const toggle = (id) => setQueue(queue.includes(id) ? queue.filter((x) => x !== id) : [...queue, id]);
 
   function hint(playable) {
-    if (!Player.allowed) return ['Bản này không phát được nhiều bài. Hãy mở ', opener('https://me-hao.vercel.app', 'ứng dụng chính thức'), '.'];
+    if (!Player.allowed) return ['Bản này không phát được nhiều bài. Hãy mở ', opener('https://galaxy-gia-dinh.vercel.app', 'ứng dụng chính thức'), '.'];
     if (!playable) return ['Chưa có bài nào nghe được. Hãy thêm bài trước.'];
     return ['Bấm vào từng bài theo thứ tự muốn nghe. Bấm lần nữa để bỏ chọn.'];
   }

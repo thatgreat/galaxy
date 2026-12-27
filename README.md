@@ -16,13 +16,13 @@ Không cần cài gói hay build. Trong thư mục này chạy `python3 -m http.
 
 ## Đưa lên Vercel
 
-Vào [vercel.com/new](https://vercel.com/new), chọn kho mã này, để Framework Preset là **Other** và bấm Deploy. Mỗi lần đẩy mã lên nhánh `main`, Vercel tự cập nhật https://me-hao.vercel.app.
+Vào [vercel.com/new](https://vercel.com/new), chọn kho mã này, để Framework Preset là **Other** và bấm Deploy. Mỗi lần đẩy mã lên nhánh `main`, Vercel tự cập nhật https://galaxy-gia-dinh.vercel.app. Hai địa chỉ của ứng dụng nằm ở mục `alias` trong `vercel.json`. Giữ địa chỉ cũ `me-hao.vercel.app` cho tới khi mọi máy đã chuyển dữ liệu, vì dữ liệu lưu theo địa chỉ trang.
 
 ## Cài lên iPad, iPhone
 
-Mở https://me-hao.vercel.app bằng Safari, chọn Chia sẻ, rồi "Thêm vào MH chính".
+Mở https://galaxy-gia-dinh.vercel.app bằng Safari, chọn Chia sẻ, rồi "Thêm vào MH chính".
 
-Hoặc mở https://me-hao.vercel.app/galaxy.mobileconfig bằng Safari, chọn Cho phép, rồi vào Cài đặt > Đã tải về hồ sơ > Cài đặt. Tệp này chỉ thêm biểu tượng vào màn hình chính. Gỡ trong Cài đặt > Cài đặt chung > Quản lý VPN & Thiết bị.
+Hoặc mở https://galaxy-gia-dinh.vercel.app/galaxy.mobileconfig bằng Safari, chọn Cho phép, rồi vào Cài đặt > Đã tải về hồ sơ > Cài đặt. Tệp này chỉ thêm biểu tượng vào màn hình chính. Gỡ trong Cài đặt > Cài đặt chung > Quản lý VPN & Thiết bị.
 
 ## Bật tìm bài hát
 

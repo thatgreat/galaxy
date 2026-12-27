@@ -129,17 +129,17 @@
 			<key>PayloadDisplayName</key>
 			<string>Galaxy</string>
 			<key>PayloadIdentifier</key>
-			<string>app.vercel.me-hao.webclip</string>
+			<string>app.vercel.galaxy-gia-dinh.webclip</string>
 			<key>PayloadType</key>
 			<string>com.apple.webClip.managed</string>
 			<key>PayloadUUID</key>
-			<string>E7D1CC19-4AC1-5B7D-9FC8-001CDA58825E</string>
+			<string>BFA900DB-1EDF-5322-8184-9197D3AFCA10</string>
 			<key>PayloadVersion</key>
 			<integer>1</integer>
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>https://me-hao.vercel.app/</string>
+			<string>https://galaxy-gia-dinh.vercel.app/</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
@@ -147,11 +147,11 @@
 	<key>PayloadDisplayName</key>
 	<string>Galaxy</string>
 	<key>PayloadIdentifier</key>
-	<string>app.vercel.me-hao</string>
+	<string>app.vercel.galaxy-gia-dinh</string>
 	<key>PayloadType</key>
 	<string>Configuration</string>
 	<key>PayloadUUID</key>
-	<string>11F655AA-2428-57E5-AB9A-CA8B922EBD02</string>
+	<string>04312143-DB1B-5DE0-A4A0-6F6F22216EAD</string>
 	<key>PayloadVersion</key>
 	<integer>1</integer>
 </dict>
