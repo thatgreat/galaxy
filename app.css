@@ -101,6 +101,12 @@ section > p { max-width: 65ch; }
 #picker label { flex: 1 1 220px; display: grid; gap: 6px; font-weight: 600; }
 #picker input { width: 100%; font-weight: 400; }
 
+#review-share small { color: #5A566E; font-size: 14px; }
+#review-share form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; max-width: 560px; margin: 16px 0 0; padding: 18px 22px; border-radius: 18px; background: #FFF3C4; }
+#review-share form p { flex: 1 1 100%; margin: 0; }
+#review-share label { flex: 1 1 200px; display: grid; gap: 6px; font-weight: 600; }
+#review-share input { width: 100%; font-weight: 400; }
+#review-share .error:empty { display: none; }
 .days { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; font-weight: 600; }
 .choices, .minutes { display: flex; align-items: center; gap: 6px; }
 .choices button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--quiet); font-weight: 600; }

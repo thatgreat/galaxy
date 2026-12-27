@@ -6,6 +6,7 @@
   const toDate = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
 
   function put(id, value) {
+    days = Review.load();
     const day = { ...days[shown] };
     if (value === undefined) delete day[id]; else day[id] = value;
     days = { ...days, [shown]: day };
@@ -66,6 +67,6 @@
     const today = dayKey(new Date());
     if (!document.hidden && today !== lastToday) { lastToday = today; shown = today; render(); }
   });
-  addEventListener('storage', () => { days = Review.load(); render(); });
+  for (const name of ['storage', 'review-synced']) addEventListener(name, () => { days = Review.load(); render(); });
   render();
 })();
