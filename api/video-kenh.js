@@ -1,6 +1,6 @@
-// Vercel function: danh sách video của kênh học tập. Cần biến môi trường YOUTUBE_API_KEY.
-// Chỉ nhận các môn có trong bảng này, để người ngoài không dùng khóa cho kênh khác.
-const CHANNELS = { 'sinh-hoc': '@AmoebaSisters' };
+// Vercel function: danh sách video của kênh học tập và giải trí. Cần biến môi trường YOUTUBE_API_KEY.
+// Chỉ nhận các mã có trong bảng này, để người ngoài không dùng khóa cho kênh khác.
+const CHANNELS = { 'sinh-hoc': '@AmoebaSisters', 'giai-tri': '@drbinocs' };
 
 module.exports = async (req, res) => {
   const handle = Object.hasOwn(CHANNELS, req.query.mon) && CHANNELS[req.query.mon];

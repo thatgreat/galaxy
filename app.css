@@ -154,19 +154,34 @@ article small { display: block; color: #5A566E; }
 html:has(.playing) { scroll-padding-bottom: 220px; }
 
 #learn-subject { margin: 20px 0 4px; }
-#learn-player { margin: 20px 0; scroll-margin-top: 16px; }
-#learn-player .screen { width: min(100%, 960px, calc((100dvh - 140px) * 16 / 9)); min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
-#learn-player iframe { display: block; border: 0; }
-#learn-player .head { margin-top: 12px; font-size: 18px; }
-#learn-message:not(:empty) { margin: 20px 0; font-weight: 600; }
-#learn-search { width: 100%; max-width: 480px; margin: 20px 0 0; }
-#learn-list h3 { margin: 28px 0 14px; font-size: 18px; }
+.video-player { margin: 20px 0; scroll-margin-top: 16px; }
+.video-player .screen { width: min(100%, 960px, calc((100dvh - 140px) * 16 / 9)); min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.video-player iframe { display: block; border: 0; }
+.video-player .head { margin-top: 12px; font-size: 18px; }
+.video-message:not(:empty) { margin: 20px 0; font-weight: 600; }
+.video-search { width: 100%; max-width: 480px; margin: 20px 0 0; }
+.video-list h3 { margin: 28px 0 14px; font-size: 18px; }
 .video { display: flex; flex-direction: column; gap: 6px; padding: 0 0 8px; border: 0; border-radius: 12px; background: none; text-align: left; font-weight: 600; }
 .video img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--quiet); }
 .video small { font-size: 14px; font-weight: 400; color: #5A566E; }
 .video:hover span { text-decoration: underline; }
 .video[aria-current] { color: var(--blue); }
 .video[aria-current] img { outline: 4px solid var(--blue); }
+
+#fun-left { font-weight: 700; font-variant-numeric: tabular-nums; }
+#fun-player { scroll-margin-top: 60px; }
+.time-up { text-align: center; }
+.time-up img { display: block; width: min(100%, 280px); height: auto; margin: 0 auto 16px; }
+.time-up strong { display: block; font-size: 28px; line-height: 1.25; }
+.time-up p { margin: 8px 0 0; font-size: 18px; font-weight: 600; }
+.time-up .fun-again { font-size: 15px; font-weight: 400; }
+#fun-locked { max-width: 420px; margin: 32px auto; }
+#fun-over { width: min(480px, calc(100vw - 32px)); }
+#fun-over .primary { margin-top: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  #fun-over[open] img { animation: wobble .5s ease-in-out 4 alternate; }
+  @keyframes wobble { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+}
 
 dialog { width: min(420px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 18px; background: #fff; color: var(--ink); }
 dialog::backdrop { background: rgb(30 27 51 / .5); }
