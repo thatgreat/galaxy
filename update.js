@@ -4,7 +4,7 @@
   if (window.claude || !/^https?:$/.test(location.protocol)) return;
   let mine = null;
 
-  const busy = () => document.body.classList.contains('playing') || !$('learn-player').hidden || !$('award-form').hidden
+  const busy = () => document.body.classList.contains('playing') || !$('learn-player').hidden || !$('fun-player').hidden || !$('award-form').hidden
     || document.querySelector('dialog[open]') || $('edit-name') || $('picker').hasChildNodes() || document.activeElement.matches('input, select');
 
   async function check() {
