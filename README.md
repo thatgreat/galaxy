@@ -40,3 +40,5 @@ Danh sách mục đánh giá nằm ở đầu tệp `review.js`.
 ## Máy của trẻ bị chặn YouTube
 
 Nhạc và video phát qua `youtube-nocookie.com`, không cần mở `youtube.com`. Chỉ cần cho phép `youtube-nocookie.com` và `googlevideo.com`. Mã nằm trong `embed.js`.
+
+Database của phần Đánh giá: cài Upstash Redis từ Vercel Marketplace, nối với dự án, rồi deploy lại để ứng dụng nhận biến môi trường. Máy đầu tiên mở mục Đánh giá sẽ đặt mã gia đình.
