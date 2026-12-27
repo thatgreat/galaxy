@@ -4,7 +4,7 @@ const Player = (() => {
   // Trang xem trước trong Claude và tệp mở trực tiếp không nhúng được YouTube: link sẽ mở YouTube Music như thường.
   const allowed = !window.claude && /^https?:$/.test(location.protocol);
   const videoId = (link) => new URL(link).searchParams.get('v');
-  let api = false, failed = !allowed, player = null, ready = false, current = null, onEnd = null;
+  let api = false, failed = false, seeking = false, player = null, ready = false, current = null, onEnd = null;
 
   if (allowed) {
     // Bấm nghe trước khi trình phát tải xong thì bài sẽ phát ngay khi tải xong.
@@ -12,20 +12,47 @@ const Player = (() => {
     document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { failed = true; if (current) showError(); } }));
   }
 
-  // Trả về false khi không phát được ở đây, để link tự mở ra ngoài.
+  // Trả về false chỉ khi trang không nhúng được YouTube, để link tự mở ra ngoài.
   function play(song, ended = null) {
     const id = videoId(song.link);
-    if (failed || !id) return false;
+    if (!allowed || !id) return false;
     current = song;
     onEnd = ended;
     $('player-title').textContent = song.name;
     $('player-error').replaceChildren();
     $('player').hidden = false;
     document.body.classList.add('playing');
-    if (ready) player.loadVideoById(id);
+    showTime(0, 0);
+    showPlaying(false);
+    if (failed) showError();
+    else if (ready) player.loadVideoById(id);
     else if (api && !player) create(id);
     return true;
   }
+
+  const clock = (seconds) => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+
+  function showTime(at, total) {
+    $('player-seek').max = Math.max(1, Math.floor(total));
+    $('player-seek').value = at;
+    $('player-seek').disabled = !total;
+    $('player-seek').setAttribute('aria-valuetext', clock(at) + ' trên ' + clock(total));
+    $('player-time').textContent = clock(at) + ' / ' + clock(total);
+  }
+
+  let playing = false;
+  function showPlaying(on) {
+    playing = on;
+    $('player-toggle').textContent = on ? 'Dừng' : 'Phát';
+  }
+
+  setInterval(() => {
+    if (ready && current && !seeking) showTime(player.getCurrentTime() || 0, player.getDuration() || 0);
+  }, 500);
+
+  $('player-toggle').onclick = () => { if (ready) playing ? player.pauseVideo() : player.playVideo(); };
+  $('player-seek').oninput = () => { seeking = true; $('player-time').textContent = clock($('player-seek').value) + ' / ' + clock($('player-seek').max); };
+  $('player-seek').onchange = () => { seeking = false; if (ready) player.seekTo(Number($('player-seek').value), true); };
 
   function showError() {
     $('player-error').replaceChildren('Bài này không phát được ở đây. ', el('a', { href: current.link, target: '_blank', rel: 'noopener', textContent: 'Mở trong YouTube Music' }));
@@ -34,7 +61,7 @@ const Player = (() => {
   function create(id) {
     player = new YT.Player('player-frame', {
       width: '100%', height: '100%', videoId: id,
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0 },
       events: {
         onReady: () => {
           ready = true;
@@ -42,7 +69,10 @@ const Player = (() => {
           if (videoId(current.link) !== id) player.loadVideoById(videoId(current.link));
           else player.playVideo();
         },
-        onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED && current && onEnd) onEnd(); },
+        onStateChange: (e) => {
+          showPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+          if (e.data === YT.PlayerState.ENDED && current && onEnd) onEnd();
+        },
         onError: () => { if (current) showError(); },
       },
     });

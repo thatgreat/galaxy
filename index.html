@@ -89,8 +89,13 @@
   <div class="frame"><div id="player-frame"></div></div>
   <div class="now">
     <strong id="player-title"></strong>
-    <p id="player-error" role="status"></p>
     <button type="button" class="quiet" id="player-close">Tắt nhạc</button>
+    <div class="track">
+      <button type="button" class="play-toggle" id="player-toggle">Phát</button>
+      <input type="range" id="player-seek" min="0" max="1" value="0" step="1" aria-label="Vị trí trong bài" disabled>
+      <span id="player-time">0:00 / 0:00</span>
+    </div>
+    <p id="player-error" role="status"></p>
   </div>
 </aside>
 <dialog id="confirm" aria-labelledby="confirm-text">
