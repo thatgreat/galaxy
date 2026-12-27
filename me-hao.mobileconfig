@@ -125,9 +125,9 @@
 			<key>IsRemovable</key>
 			<true/>
 			<key>Label</key>
-			<string>Bi Béo</string>
+			<string>Galaxy</string>
 			<key>PayloadDisplayName</key>
-			<string>Bi Béo</string>
+			<string>Galaxy</string>
 			<key>PayloadIdentifier</key>
 			<string>app.vercel.me-hao.webclip</string>
 			<key>PayloadType</key>
@@ -143,9 +143,9 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>Thêm biểu tượng ứng dụng Bi Béo vào màn hình chính. Không thay đổi cài đặt nào khác.</string>
+	<string>Thêm biểu tượng ứng dụng Galaxy vào màn hình chính. Không thay đổi cài đặt nào khác.</string>
 	<key>PayloadDisplayName</key>
-	<string>Bi Béo</string>
+	<string>Galaxy</string>
 	<key>PayloadIdentifier</key>
 	<string>app.vercel.me-hao</string>
 	<key>PayloadType</key>
