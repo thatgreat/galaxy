@@ -15,16 +15,15 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const dayKey = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
-const Toast = (() => {
-  let timer, undo;
-  function hide() { $('toast').hidden = true; }
-  function show(text, onUndo) {
-    undo = onUndo;
-    $('toast-text').textContent = text;
-    $('toast').hidden = false;
-    clearTimeout(timer);
-    timer = setTimeout(hide, 6000);
-  }
-  $('undo').onclick = () => { hide(); undo(); };
-  return { show, hide };
-})();
+// Hỏi trước khi xóa. Trả về true khi người dùng bấm Xóa, false khi bấm Không hoặc phím Esc.
+function confirmDelete(name) {
+  const dialog = $('confirm');
+  $('confirm-text').textContent = 'Bạn có chắc muốn xóa “' + name + '” không?';
+  dialog.returnValue = '';
+  $('confirm-no').onclick = () => dialog.close();
+  $('confirm-yes').onclick = () => dialog.close('yes');
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+  });
+}

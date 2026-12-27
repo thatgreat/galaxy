@@ -66,7 +66,6 @@
     if (same) return say('Bài này đã có trong danh sách: “' + same.name + '”.');
     closePicker();
     $('add-input').value = '';
-    Toast.hide();
     update(old ? songs.map((s) => (s.id === replaceId ? { ...s, ...song } : s)) : [{ id: newId(), ...song }, ...songs]);
   }
 
@@ -122,10 +121,8 @@
     $('empty').hidden = songs.length > 0;
   }
 
-  function remove(song) {
-    const before = songs;
-    update(songs.filter((s) => s.id !== song.id));
-    Toast.show('Đã xóa “' + song.name + '”', () => update(before));
+  async function remove(song) {
+    if (await confirmDelete(song.name)) update(songs.filter((s) => s.id !== song.id));
   }
 
   $('add-form').onsubmit = (e) => {

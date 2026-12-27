@@ -59,10 +59,10 @@
   }
 
   async function remove(award) {
+    if (!await confirmDelete(award.title)) return;
     try { await Awards.remove(award.id); } catch { return say(FAIL); }
     if (current && current.id === award.id) $('award-form').hidden = true;
-    await refresh();
-    Toast.show('Đã xóa “' + award.title + '”', async () => { await Awards.put(award).catch(() => say(FAIL)); refresh(); });
+    refresh();
   }
 
   $('award-add').onclick = () => openForm();

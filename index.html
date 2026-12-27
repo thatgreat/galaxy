@@ -85,7 +85,13 @@
     <p id="backup-message" role="status"></p>
   </section>
 </main>
-<div id="toast" hidden><span id="toast-text"></span><button id="undo" type="button">Hoàn tác</button></div>
+<dialog id="confirm" aria-labelledby="confirm-text">
+  <p id="confirm-text"></p>
+  <div class="actions">
+    <button type="button" class="quiet" id="confirm-no" autofocus>Không</button>
+    <button type="button" class="danger" id="confirm-yes">Xóa</button>
+  </div>
+</dialog>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="music-search.js"></script>
