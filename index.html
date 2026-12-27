@@ -29,12 +29,13 @@
 <main>
   <section id="view-nhac">
     <h1>Nghe nhạc</h1>
-    <p>Bấm “Nghe” để mở bài trong YouTube Music.</p>
+    <p>Tìm bài, nghe thử cho đúng rồi mới lưu. Bấm “Nghe” để mở trong YouTube Music.</p>
     <form id="add-form">
       <input id="add-input" aria-label="Tên bài hát, câu gợi nhớ hoặc link" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
-      <button class="primary">Thêm vào danh sách</button>
+      <button class="primary">Tìm bài</button>
     </form>
     <p id="message" class="error" role="status"></p>
+    <div id="picker" aria-live="polite"></div>
     <ul id="songs"></ul>
     <p id="empty">Danh sách đang trống. Nhập tên một bài để bắt đầu.</p>
   </section>
@@ -87,6 +88,7 @@
 <div id="toast" hidden><span id="toast-text"></span><button id="undo" type="button">Hoàn tác</button></div>
 <script src="ui.js"></script>
 <script src="music.js"></script>
+<script src="music-search.js"></script>
 <script src="music-view.js"></script>
 <script src="review.js"></script>
 <script src="review-view.js"></script>

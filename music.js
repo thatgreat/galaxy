@@ -17,7 +17,6 @@ const Music = (() => {
   }
 
   const looksLikeLink = (text) => /^https?:\/\//i.test(text.trim());
-  const playUrl = (song) => song.link || 'https://music.youtube.com/search?q=' + encodeURIComponent(song.name);
 
   function load() {
     try {
@@ -31,5 +30,5 @@ const Music = (() => {
     try { localStorage.setItem(KEY, JSON.stringify(songs)); return true; } catch { return false; }
   }
 
-  return { parseLink, looksLikeLink, playUrl, load, save };
+  return { parseLink, looksLikeLink, load, save };
 })();

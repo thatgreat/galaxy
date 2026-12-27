@@ -46,6 +46,12 @@ h2 { margin: 28px 0 14px; font-size: 22px; line-height: 1.2; }
 section > p { max-width: 65ch; }
 .lead { margin: 24px 0; }
 
+#picker:not(:empty) { margin: 20px 0 28px; padding: 22px; border-radius: 18px; background: #FFF3C4; }
+#picker h2 { margin-top: 0; }
+#picker form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
+#picker label { flex: 1 1 220px; display: grid; gap: 6px; font-weight: 600; }
+#picker input { width: 100%; font-weight: 400; }
+
 .days { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; font-weight: 600; }
 .choices, .minutes { display: flex; align-items: center; gap: 6px; }
 .choices button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--quiet); font-weight: 600; }

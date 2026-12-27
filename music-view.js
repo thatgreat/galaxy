@@ -10,36 +10,111 @@
     render();
   }
 
+  const button = (className, textContent, onclick, label) => el('button', { type: 'button', className, textContent, onclick, ...(label && { label }) });
+  const opener = (link, text, props) => el('a', { href: link, target: '_blank', rel: 'noopener', textContent: text, ...props });
+
   function songRow(song) {
     const name = el('div', { className: 'name' }, song.name);
-    if (!song.link) name.append(el('small', { textContent: 'Mở kết quả tìm kiếm' }));
+    name.append(el('small', { textContent: song.link ? song.channel || '' : 'Chưa chọn đúng bài' }));
     return el('li', {},
-      el('a', { className: 'play', href: Music.playUrl(song), target: '_blank', rel: 'noopener', textContent: 'Nghe', label: 'Nghe ' + song.name }),
+      song.link
+        ? opener(song.link, 'Nghe', { className: 'play', label: 'Nghe ' + song.name })
+        : button('primary', 'Chọn bài', () => search(song.name, song.id), 'Chọn bài cho ' + song.name),
       name,
       el('div', { className: 'actions' },
-        el('button', { type: 'button', className: 'quiet', textContent: 'Sửa', label: 'Sửa ' + song.name, onclick: () => { editing = song.id; render(); $('edit-name').focus(); } }),
-        el('button', { type: 'button', className: 'quiet', textContent: 'Xóa', label: 'Xóa ' + song.name, onclick: () => remove(song) })));
+        button('quiet', 'Sửa', () => { editing = song.id; render(); $('edit-name').focus(); }, 'Sửa ' + song.name),
+        button('quiet', 'Xóa', () => remove(song), 'Xóa ' + song.name)));
   }
 
   function editRow(song) {
     const name = el('input', { id: 'edit-name', value: song.name, maxLength: 200, autocomplete: 'off' });
-    const link = el('input', { id: 'edit-link', value: song.link || '', inputMode: 'url', autocomplete: 'off', placeholder: 'Dán link đúng bài từ YouTube Music' });
     const form = el('form', {},
       el('label', {}, 'Tên bài', name),
-      el('label', {}, 'Link bài hát (không bắt buộc)', link),
       el('div', { className: 'actions' },
-        el('button', { className: 'primary', textContent: 'Lưu' }),
-        el('button', { type: 'button', className: 'quiet', textContent: 'Hủy', onclick: () => { editing = null; say(''); render(); } })));
+        el('button', { className: 'primary', textContent: 'Lưu tên' }),
+        button('quiet', 'Tìm bài khác', () => { editing = null; render(); search(name.value.trim() || song.name, song.id); }),
+        button('quiet', 'Hủy', () => { editing = null; say(''); render(); })));
     form.onsubmit = (e) => {
       e.preventDefault();
       const title = name.value.trim();
-      const url = link.value.trim() ? Music.parseLink(link.value) : null;
       if (!title) return say('Hãy nhập tên bài.');
-      if (link.value.trim() && !url) return say('Link này không phải link bài hát của YouTube Music.');
       editing = null;
-      update(songs.map((s) => (s.id === song.id ? { ...s, name: title, link: url } : s)));
+      update(songs.map((s) => (s.id === song.id ? { ...s, name: title } : s)));
     };
     return el('li', {}, form);
+  }
+
+  // --- Tìm bài, nghe thử, xác nhận rồi mới lưu ---
+  let running = null;
+
+  const ERRORS = {
+    unavailable: 'Chưa dùng được phần tìm bài ở đây.',
+    offline: 'Không có mạng nên chưa tìm được.',
+    not_granted: 'Cần cho phép trang này dùng Claude thì mới tìm được.',
+    rate_limited: 'Đã hết lượt tìm. Hãy thử lại sau.',
+  };
+
+  function closePicker() {
+    if (running) running.abort();
+    running = null;
+    $('picker').replaceChildren();
+  }
+
+  function store(song, replaceId) {
+    const old = songs.find((s) => s.id === replaceId);
+    const same = songs.find((s) => s.link === song.link && s.id !== replaceId);
+    if (same) return say('Bài này đã có trong danh sách: “' + same.name + '”.');
+    closePicker();
+    $('add-input').value = '';
+    Toast.hide();
+    update(old ? songs.map((s) => (s.id === replaceId ? { ...s, ...song } : s)) : [{ id: newId(), ...song }, ...songs]);
+  }
+
+  // Một kết quả. Nút lưu chỉ bật sau khi đã mở nghe thử.
+  function resultRow(item, replaceId) {
+    const confirm = button('primary', 'Đúng bài này, lưu', () => store({ name: item.title, channel: item.channel, link: item.link }, replaceId), 'Đúng bài này, lưu ' + item.title);
+    confirm.disabled = true;
+    const listen = opener(item.link, 'Nghe thử', { className: 'play', label: 'Nghe thử ' + item.title, onclick: () => { confirm.disabled = false; } });
+    return el('li', {}, listen, el('div', { className: 'name' }, item.title, el('small', { textContent: item.channel })), confirm);
+  }
+
+  // Dán link: người dùng tự ghi tên, vẫn phải nghe thử trước khi lưu.
+  function linkForm(replaceId, link = '') {
+    const url = el('input', { id: 'link-url', value: link, inputMode: 'url', autocomplete: 'off', maxLength: 500 });
+    const name = el('input', { id: 'link-name', autocomplete: 'off', maxLength: 200 });
+    const row = el('ul');
+    const form = el('form', { id: 'link-form' },
+      el('label', {}, 'Link YouTube của bài', url), el('label', {}, 'Tên bài', name),
+      el('div', { className: 'actions' }, el('button', { className: 'primary', textContent: 'Kiểm tra bài' })));
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const good = Music.parseLink(url.value);
+      const title = name.value.trim();
+      row.replaceChildren();
+      if (!good) return say('Link này không phải link bài hát của YouTube.');
+      if (!title) return say('Hãy nhập tên bài.');
+      say('');
+      row.append(resultRow({ title, channel: '', link: good }, replaceId));
+    };
+    return el('div', {}, form, row);
+  }
+
+  async function search(text, replaceId = null) {
+    closePicker();
+    say('');
+    const mine = running = new AbortController();
+    const title = el('h2', { textContent: 'Đang tìm “' + text + '”…', tabIndex: -1 });
+    const body = el('div', {}, el('p', { textContent: 'Có thể mất tới một phút.' }));
+    $('picker').append(title, body, button('quiet', 'Đóng', closePicker));
+    title.focus();
+    let items = [], problem = '';
+    try { items = await MusicSearch.find(text, mine.signal); } catch (e) { problem = ERRORS[e && e.code] || 'Chưa tìm được. Hãy thử lại.'; }
+    if (running !== mine) return;
+    const byHand = el('p', {}, 'Không thấy đúng bài? ', opener('https://music.youtube.com/search?q=' + encodeURIComponent(text), 'Tìm trong YouTube Music'), ', rồi dán link vào đây.');
+    title.textContent = items.length ? 'Chọn đúng bài' : problem ? 'Chưa tìm được bài' : 'Không thấy bài nào khớp';
+    body.replaceChildren(...(items.length
+      ? [el('p', { textContent: 'Bấm “Nghe thử” để kiểm tra, rồi quay lại lưu bài đúng.' }), el('ul', {}, ...items.map((i) => resultRow(i, replaceId)))]
+      : [el('p', { textContent: problem || 'Hãy thử thêm tên ca sĩ, hoặc ghi một câu khác trong bài.' })]), byHand, linkForm(replaceId));
   }
 
   function render() {
@@ -57,15 +132,13 @@
     e.preventDefault();
     const text = $('add-input').value.trim();
     if (!text) return say('Hãy nhập tên bài hoặc một câu trong bài.');
+    if (!Music.looksLikeLink(text)) return void search(text);
     const link = Music.parseLink(text);
-    if (!link && Music.looksLikeLink(text)) return say('Link này không phải link bài hát của YouTube Music.');
-    // Bài thêm bằng link chưa có tên, nên mở luôn ô sửa để đặt tên.
-    const song = { id: newId(), name: link ? 'Bài mới' : text, link };
-    $('add-input').value = '';
-    Toast.hide();
-    editing = link ? song.id : null;
-    update([song, ...songs]);
-    if (link) $('edit-name').select();
+    if (!link) return say('Link này không phải link bài hát của YouTube.');
+    closePicker();
+    say('');
+    $('picker').append(el('h2', { textContent: 'Kiểm tra link' }), linkForm(null, link), button('quiet', 'Đóng', closePicker));
+    $('link-name').focus();
   };
 
   addEventListener('storage', () => { songs = Music.load(); render(); });
