@@ -15,7 +15,11 @@ module.exports = async (req, res) => {
       regionCode: 'VN', relevanceLanguage: 'vi', q, key, ...extra,
     });
     const reply = await fetch('https://www.googleapis.com/youtube/v3/search?' + params);
-    if (!reply.ok) throw Object.assign(new Error('youtube'), { status: reply.status });
+    if (!reply.ok) {
+      const { error } = await reply.json().catch(() => ({}));
+      const detail = ((error && error.details) || []).find((d) => d.reason);
+      throw Object.assign(new Error('youtube'), { status: reply.status, reason: (detail && detail.reason) || (error && error.errors && error.errors[0].reason) || '' });
+    }
     return (await reply.json()).items.map((item) => ({
       id: item.id.videoId,
       title: unescape(item.snippet.title),
@@ -36,7 +40,9 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 's-maxage=86400');
     res.status(200).json([...videos.map((v) => ({ ...v, source: 'youtube' })), ...music.map((v) => ({ ...v, source: 'music' }))]);
   } catch (e) {
-    if (e.status === 429 || e.status === 403) return res.status(429).json({ error: 'quota' });
+    if (e.status === 429 || /quota|rateLimit/i.test(e.reason)) return res.status(429).json({ error: 'quota' });
+    // Khóa sai, bị giới hạn, hoặc chưa bật YouTube Data API v3. reason cho biết là lỗi nào.
+    if (e.status === 400 || e.status === 403) return res.status(503).json({ error: 'bad_key', reason: e.reason });
     res.status(502).json({ error: 'youtube' });
   }
 };

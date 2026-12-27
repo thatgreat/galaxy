@@ -57,7 +57,7 @@
   let running = null;
 
   const ERRORS = {
-    unavailable: 'Ứng dụng chưa có khóa YouTube nên chưa tìm bài được. Bố mẹ cần thêm khóa một lần.',
+    unavailable: 'Khóa YouTube chưa có hoặc chưa đúng nên chưa tìm bài được. Bố mẹ cần kiểm tra lại khóa.',
     offline: 'Không có mạng nên chưa tìm được.',
     not_granted: 'Cần cho phép trang này dùng Claude thì mới tìm được.',
     rate_limited: 'Đã hết lượt tìm. Hãy thử lại sau.',
