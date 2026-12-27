@@ -14,7 +14,7 @@
       const awards = await Promise.all((await Awards.all()).map(async (a) => ({ ...a, file: await encode(a.file) })));
       const json = JSON.stringify({ app: 'mehao', version: 1, songs: Music.load(), review: Review.load(), awards });
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-      el('a', { href: url, download: `me-hao-${dayKey(new Date())}.json` }).click();
+      el('a', { href: url, download: `bi-beo-${dayKey(new Date())}.json` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       say('Đã tạo tệp sao lưu. Hãy cất tệp ở nơi khác ngoài máy này.');
     } catch { say('Không tạo được tệp sao lưu.'); }
@@ -41,7 +41,7 @@
     e.target.value = '';
     if (!file) return;
     let data;
-    try { data = read(await file.text()); } catch { return say('Tệp này không phải bản sao lưu của Mẹ Hảo.'); }
+    try { data = read(await file.text()); } catch { return say('Tệp này không phải bản sao lưu của Bi Béo.'); }
     try {
       // Gộp vào dữ liệu đang có. Khi trùng thì lấy bản trong tệp.
       await Awards.putAll(data.awards);
