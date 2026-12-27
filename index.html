@@ -46,7 +46,11 @@
     <p id="message" class="error" role="status"></p>
     <div id="picker" aria-live="polite"></div>
     <div id="list-tools">
-      <button type="button" class="play" id="queue-open">Nghe nhiều bài</button>
+      <div class="listen">
+        <button type="button" id="play-all" aria-label="Nghe toàn bộ"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M8 5.5v13l10.500-6.500z"/></svg>Toàn bộ</button>
+        <button type="button" id="play-shuffle" aria-label="Nghe ngẫu nhiên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.500c5 0 4.500 10 9.500 10H20M4 17h3.500c1.700 0 2.700-1.100 3.400-2.500M13.300 9.300C14 8 15 7 17 7h3M17.500 4.500 20 7l-2.500 2.500M17.500 14.500 20 17l-2.500 2.500"/></svg>Ngẫu nhiên</button>
+        <button type="button" id="queue-open" aria-label="Chọn nhiều bài để nghe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6.500h10M10 12h10M10 17.500h10M3.500 6.500 5 8l2.500-3M3.500 17.500 5 19l2.500-3"/></svg>Chọn bài</button>
+      </div>
       <input type="search" id="find" aria-label="Tìm trong danh sách đã lưu" placeholder="Tìm trong danh sách đã lưu" autocomplete="off" maxlength="200">
     </div>
     <ul id="songs"></ul>
@@ -108,11 +112,13 @@
   <div class="frame"><div id="player-frame"></div></div>
   <div class="now">
     <strong id="player-title"></strong>
-    <button type="button" class="quiet" id="player-close">Tắt nhạc</button>
+    <button type="button" class="icon" id="player-close" title="Tắt nhạc">Tắt nhạc</button>
+    <div class="controls">
+      <button type="button" class="icon" id="player-prev" aria-label="Bài trước" title="Bài trước" hidden>«</button>
+      <button type="button" class="icon" id="player-toggle">Phát</button>
+      <button type="button" class="icon" id="player-next" aria-label="Bài sau" title="Bài sau" hidden>»</button>
+    </div>
     <div class="track">
-      <button type="button" class="quiet" id="player-prev" aria-label="Bài trước" title="Bài trước" hidden>«</button>
-      <button type="button" class="play-toggle" id="player-toggle">Phát</button>
-      <button type="button" class="quiet" id="player-next" aria-label="Bài sau" title="Bài sau" hidden>»</button>
       <input type="range" id="player-seek" min="0" max="1" value="0" step="1" aria-label="Vị trí trong bài" disabled>
       <span id="player-time">0:00 / 0:00</span>
     </div>
@@ -120,7 +126,7 @@
   </div>
 </aside>
 <dialog id="queue-box" aria-labelledby="queue-title">
-  <h2 id="queue-title">Nghe nhiều bài</h2>
+  <h2 id="queue-title">Chọn bài để nghe</h2>
   <p id="queue-hint"></p>
   <ul id="queue"></ul>
   <div class="actions">

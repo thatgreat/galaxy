@@ -57,6 +57,7 @@ const Player = (() => {
   function showPlaying(on) {
     playing = on;
     $('player-toggle').textContent = on ? 'Dừng' : 'Phát';
+    $('player-toggle').classList.toggle('on', on);
   }
 
   setInterval(() => {

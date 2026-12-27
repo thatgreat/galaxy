@@ -77,10 +77,25 @@
     $('queue-play').disabled = !list.length;
     $('queue-all').hidden = !playable.length;
     $('queue-all').textContent = list.length === playable.length ? 'Bỏ chọn hết' : 'Chọn tất cả';
-    $('queue-open').hidden = !songs.length;
+    $('list-tools').hidden = !songs.length;
     Player.refresh();
   }
 
+  // Nghe toàn bộ theo danh sách, hoặc xáo trộn một lượt không lặp bài.
+  function playAll(shuffle) {
+    const order = songs.filter((s) => Player.canPlay(s.link)).map((s) => s.id);
+    if (!order.length) return say(Player.allowed ? 'Chưa có bài nào nghe được. Hãy thêm bài trước.' : 'Bản xem trước không phát được nhạc.');
+    say('');
+    if (!shuffle) return playFrom(order[0], () => songs);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    playFrom(order[0], () => order.map((id) => songs.find((s) => s.id === id)).filter(Boolean));
+  }
+
+  $('play-all').onclick = () => playAll(false);
+  $('play-shuffle').onclick = () => playAll(true);
   $('queue-open').onclick = () => $('queue-box').showModal();
   $('queue-close').onclick = () => $('queue-box').close();
   $('queue-play').onclick = () => { $('queue-box').close(); playFrom(queued()[0].id, queued); };
@@ -111,14 +126,26 @@
     for (const b of $('songs').querySelectorAll('.more')) b.setAttribute('aria-expanded', 'false');
   }
 
+  // Hình nhỏ của bài, lấy qua máy chủ của ứng dụng. Không tải được thì còn ô nốt nhạc.
+  function cover(song) {
+    const box = el('span', { className: 'cover' });
+    const id = Player.allowed && song.link && new URL(song.link).searchParams.get('v');
+    if (id) box.append(el('img', { src: 'anh-video/' + id, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }));
+    return box;
+  }
+
   function songRow(song) {
-    const name = el('div', { className: 'name' }, song.name);
-    name.append(el('small', { textContent: song.link ? song.channel || '' : 'Chưa chọn đúng bài' }));
+    const name = el('span', { className: 'name' }, song.name);
+    name.append(el('small', { textContent: song.link ? song.channel || '' : 'Chưa có link, chạm để tìm bài' }));
+    // Chạm vào cả dòng là nghe luôn. Bài chưa có link thì mở phần tìm bài.
+    const open = song.link
+      ? opener(song.link, '', { className: 'song', label: 'Nghe ' + song.name, onclick: (e) => { if (playFrom(song.id, () => songs)) e.preventDefault(); } })
+      : button('song', '', () => search(song.name, song.id), 'Tìm bài ' + song.name);
+    open.append(cover(song), name);
+    if (song.link && Player.isPlaying(song.link)) open.setAttribute('aria-current', 'true');
+    open.dataset.link = song.link || '';
     return el('li', {},
-      song.link
-        ? opener(song.link, 'Nghe', { className: 'play', label: 'Nghe ' + song.name, onclick: (e) => { if (playFrom(song.id, () => songs)) e.preventDefault(); } })
-        : button('primary', 'Chọn bài', () => search(song.name, song.id), 'Chọn bài cho ' + song.name),
-      name,
+      open,
       el('div', { className: 'actions' },
         ...moreButtons(song)));
   }
@@ -228,7 +255,6 @@
     const match = matcher($('find').value);
     const shown = songs.filter((s) => s.id === editing || match(s.name + ' ' + (s.channel || '')));
     $('songs').replaceChildren(...shown.map((s) => (s.id === editing ? editRow(s) : songRow(s))));
-    $('find').hidden = !songs.length;
     $('empty').textContent = shown.length ? '' : songs.length
       ? 'Không có bài nào khớp trong danh sách đã lưu. Bấm dấu cộng để thêm bài mới.'
       : 'Danh sách đang trống. Bấm dấu cộng để thêm bài đầu tiên.';
@@ -283,6 +309,14 @@
     $('picker').append(el('h2', { textContent: 'Kiểm tra link' }), linkForm(null, link), button('quiet', 'Đóng', closePicker));
     $('link-name').focus();
   };
+
+  // Đánh dấu bài đang phát trong danh sách.
+  addEventListener('player-change', () => {
+    for (const row of $('songs').querySelectorAll('.song')) {
+      if (row.dataset.link && Player.isPlaying(row.dataset.link)) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    }
+  });
 
   addEventListener('storage', () => { songs = Music.load(); queue = Music.loadQueue(); render(); });
   render();
