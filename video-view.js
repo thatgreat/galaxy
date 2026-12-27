@@ -79,10 +79,13 @@ function videoView({ prefix, hash, channel, linkOut = true, mayWatch = () => tru
     if (!videos) return;
     const match = matcher(part('search').value);
     const found = videos.filter((v) => match(v.title + ' ' + v.original));
-    const group = (name, items) => (items.length ? [el('h3', { textContent: name + ' (' + items.length + ')' }), el('div', { className: 'cards' }, ...items.map(card))] : []);
-    part('list').replaceChildren(
-      ...group('Có tên tiếng Việt', found.filter((v) => v.vietnamese)),
-      ...group('Tên tiếng Anh', found.filter((v) => !v.vietnamese)));
+    const cards = (items) => el('div', { className: 'cards' }, ...items.map(card));
+    const vietnamese = (v) => v.vietnamese || v.original === v.title && /[ăâđêôơưạ-ỹ]/i.test(v.title);
+    const group = (name, items) => (items.length ? [el('h3', { textContent: name + ' (' + items.length + ')' }), cards(items)] : []);
+    // Kênh tiếng Việt thì không cần chia nhóm theo tiếng.
+    part('list').replaceChildren(...(videos.every(vietnamese)
+      ? [cards(found)]
+      : [...group('Có tên tiếng Việt', found.filter(vietnamese)), ...group('Tên tiếng Anh', found.filter((v) => !vietnamese(v)))]));
     if (!found.length) part('list').append(el('p', { textContent: 'Không thấy video nào khớp. Hãy thử từ khác, hoặc gõ bằng tiếng Anh.' }));
   }
 
