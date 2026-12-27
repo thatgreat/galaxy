@@ -16,7 +16,13 @@ Không cần cài gói hay build. Trong thư mục này chạy `python3 -m http.
 
 ## Đưa lên Vercel
 
-Vào [vercel.com/new](https://vercel.com/new), chọn kho mã này, để Framework Preset là **Other** và bấm Deploy. Trên iPad, mở địa chỉ nhận được bằng Safari, chọn Chia sẻ, rồi "Thêm vào MH chính".
+Vào [vercel.com/new](https://vercel.com/new), chọn kho mã này, để Framework Preset là **Other** và bấm Deploy. Mỗi lần đẩy mã lên nhánh `main`, Vercel tự cập nhật https://me-hao.vercel.app.
+
+## Cài lên iPad, iPhone
+
+Mở https://me-hao.vercel.app bằng Safari, chọn Chia sẻ, rồi "Thêm vào MH chính".
+
+Hoặc mở https://me-hao.vercel.app/me-hao.mobileconfig bằng Safari, chọn Cho phép, rồi vào Cài đặt > Đã tải về hồ sơ > Cài đặt. Tệp này chỉ thêm biểu tượng vào màn hình chính. Gỡ trong Cài đặt > Cài đặt chung > Quản lý VPN & Thiết bị.
 
 ## Bật tìm bài hát
 

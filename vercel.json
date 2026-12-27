@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/me-hao.mobileconfig",
+      "headers": [{ "key": "Content-Type", "value": "application/x-apple-aspen-config" }]
+    }
+  ]
+}
