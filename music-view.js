@@ -178,7 +178,7 @@
       confirm.disabled = false;
       if (Player.play({ name: item.title, link: item.link })) e.preventDefault();
     } });
-    return el('li', {}, listen, el('div', { className: 'name' }, item.title, el('small', { textContent: item.channel })), confirm);
+    return el('li', { className: 'result' }, el('div', { className: 'name' }, item.title, el('small', { textContent: item.channel })), listen, confirm);
   }
 
   // Dán link: người dùng tự ghi tên, vẫn phải nghe thử trước khi lưu.
@@ -208,18 +208,19 @@
     say('');
     const mine = running = new AbortController();
     const title = el('h2', { textContent: 'Đang tìm “' + text + '”…', tabIndex: -1 });
-    const body = el('div', {}, el('p', { textContent: 'Có thể mất tới một phút.' }));
+    const body = el('div', {}, el('p', { textContent: MusicSearch.live ? 'Kết quả sẽ hiện ngay ở đây.' : 'Có thể mất tới một phút.' }));
     $('picker').append(title, body, button('quiet', 'Đóng', closePicker));
-    if (!typing) title.focus();
+    if (!typing) title.focus({ preventScroll: !$('add-form').hidden });
+    if (!$('add-form').hidden) toTop();
     let found = { youtube: [], music: [] }, problem = '';
     try { found = await MusicSearch.find(text, mine.signal); } catch (e) { problem = ERRORS[e && e.code] || 'Chưa tìm được. Hãy thử lại.'; }
     if (running !== mine) return;
     const group = (name, items) => (items.length ? [el('h3', { textContent: name }), el('ul', {}, ...items.map((i) => resultRow(i, replaceId)))] : []);
     const lists = [...group('YouTube', found.youtube), ...group('YouTube Music', found.music)];
     const byHand = el('p', {}, 'Không thấy đúng bài? ', opener('https://music.youtube.com/search?q=' + encodeURIComponent(text), 'Tìm trong YouTube Music'), ', rồi dán link vào đây.');
-    title.textContent = lists.length ? 'Chọn đúng bài' : problem ? 'Chưa tìm được bài' : 'Không thấy bài nào khớp';
+    title.textContent = lists.length ? 'Nghe thử, rồi lưu bài đúng' : problem ? 'Chưa tìm được bài' : 'Không thấy bài nào khớp';
     body.replaceChildren(...(lists.length
-      ? [el('p', { textContent: 'Bấm “Nghe thử” để kiểm tra, rồi lưu bài đúng.' }), ...lists]
+      ? lists
       : [el('p', { textContent: problem || 'Hãy thử thêm tên ca sĩ, hoặc ghi một câu khác trong bài.' })]), byHand, linkForm(replaceId));
   }
 
@@ -241,16 +242,22 @@
     update(songs.filter((s) => s.id !== song.id));
   }
 
+  // Đưa ô gõ (hoặc đầu trang Nghe nhạc) lên sát mép trên màn hình.
+  const toTop = () => ($('add-form').hidden ? $('view-nhac') : $('add-form')).scrollIntoView({ block: 'start' });
+
   // Ô thêm bài chỉ hiện sau khi bấm nút dấu cộng.
   function showAdd(open) {
     closePicker();
     $('add-input').value = '';
     $('add-form').hidden = !open;
     $('add-open').setAttribute('aria-expanded', open);
-    if (open) $('add-input').focus();
+    $('view-nhac').classList.toggle('adding', open);
+    if (open) $('add-input').focus({ preventScroll: true });
+    toTop();
   }
 
-  $('add-open').onclick = () => { say(''); showAdd($('add-form').hidden); };
+  $('add-open').onclick = () => { say(''); showAdd(true); };
+  $('add-close').onclick = () => { say(''); showAdd(false); $('add-open').focus({ preventScroll: true }); };
 
   $('find').oninput = render;
 

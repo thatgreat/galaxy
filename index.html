@@ -39,7 +39,8 @@
     </div>
     <form id="add-form" hidden>
       <label for="add-input">Thêm bài mới từ YouTube</label>
-      <input id="add-input" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
+      <button type="button" class="quiet" id="add-close">Đóng</button>
+      <input id="add-input" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" enterkeyhint="search" maxlength="500">
       <button class="primary">Tìm bài</button>
     </form>
     <p id="message" class="error" role="status"></p>

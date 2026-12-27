@@ -25,17 +25,19 @@ form { display: flex; flex-wrap: wrap; gap: 10px; }
 #banner strong { display: block; font-size: 28px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 #banner span { display: block; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--yellow); }
 
-#add-form { margin-top: 20px; padding: 18px 20px 20px; border-radius: 16px; background: #E9EBFB; }
-#add-form label { flex: 1 1 100%; font-size: 18px; font-weight: 700; }
+/* Khi thêm bài, chỉ còn ô gõ dính ở đầu màn hình và kết quả ngay bên dưới, để bàn phím không che mất. */
+#add-form { position: sticky; top: 0; z-index: 1; align-items: center; padding: calc(12px + env(safe-area-inset-top)) 16px 14px; border-radius: 16px; background: #E9EBFB; }
+#add-form label { flex: 1 1 calc(100% - 100px); font-size: 18px; font-weight: 700; }
+#add-form .primary { flex: none; }
+.adding { min-height: 100dvh; }
+.adding > :not(#add-form, #message, #picker) { display: none; }
+.adding #message:empty { display: none; }
+.adding #picker { margin-top: 10px; }
 .add { position: relative; width: 72px; height: 72px; padding: 0; font-size: 0; }
-.add::before, .add::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34px; height: 6px; border-radius: 3px; background: currentColor; transition: transform .2s; }
+.add::before, .add::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34px; height: 6px; border-radius: 3px; background: currentColor; }
 .add::after { transform: rotate(90deg); }
-/* Đang mở ô thêm bài: dấu cộng xoay thành dấu đóng. */
-.add[aria-expanded=true]::before { transform: rotate(45deg); }
-.add[aria-expanded=true]::after { transform: rotate(135deg); }
-@media (prefers-reduced-motion: reduce) { .add::before, .add::after { transition: none; } }
 .more { width: 46px; font-size: 20px; font-weight: 800; line-height: 1; }
-#add-input { flex: 1 1 280px; }
+#add-input { flex: 1 1 160px; }
 input, select { min-height: 48px; padding: 0 14px; border: 1.5px solid #8B889C; border-radius: 12px; background: #fff; font-size: 16px; }
 .primary, .quiet, .play { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; font-weight: 600; }
 a.primary { display: inline-flex; align-items: center; text-decoration: none; }
@@ -78,8 +80,10 @@ section > p { max-width: 65ch; }
 .lead { margin: 24px 0; }
 
 #picker:not(:empty) { margin: 20px 0 28px; padding: 22px; border-radius: 18px; background: #FFF3C4; }
-#picker h2 { margin-top: 0; }
-#picker h3 { margin: 18px 0 0; font-size: 17px; }
+#picker h2 { margin: 0; font-size: 18px; }
+#picker h3 { margin: 10px 0 0; font-size: 15px; }
+.result { gap: 8px 10px; padding: 10px 0; }
+.result .name { line-height: 1.35; }
 #picker form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
 #picker label { flex: 1 1 220px; display: grid; gap: 6px; font-weight: 600; }
 #picker input { width: 100%; font-weight: 400; }
@@ -166,6 +170,8 @@ dialog .actions { justify-content: flex-end; }
   nav .extras a { padding: 0 12px; }
   .tabs a { flex: 1 1 auto; justify-content: center; min-height: 52px; padding: 0 10px; font-size: 16px; white-space: nowrap; }
   h1 { font-size: 32px; }
+  #picker:not(:empty) { padding: 14px 16px; }
+  .result .name { flex-basis: 100%; }
   #banner { margin-bottom: 20px; }
   #banner img { height: 150px; }
   #banner div { padding: 14px 18px 18px; }
