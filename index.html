@@ -28,25 +28,21 @@
   </div>
 </nav>
 <main>
+  <p id="update" role="status" hidden>Đã có bản mới. <button type="button" class="primary" id="update-now">Cập nhật ngay</button></p>
   <section id="view-nhac">
-    <h1>Nghe nhạc</h1>
-    <p>Tìm bài, nghe thử cho đúng rồi mới lưu. Bấm “Nghe” để phát ngay, hoặc “Chọn” nhiều bài để nghe theo thứ tự.</p>
+    <div class="head">
+      <h1>Nghe nhạc</h1>
+      <button type="button" class="primary add" id="add-open" aria-label="Thêm bài hát" title="Thêm bài hát" aria-controls="add-form" aria-expanded="false">+</button>
+    </div>
     <form id="add-form">
       <input id="add-input" aria-label="Tên bài hát, câu gợi nhớ hoặc link" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
       <button class="primary">Tìm bài</button>
     </form>
     <p id="message" class="error" role="status"></p>
     <div id="picker" aria-live="polite"></div>
-    <div id="queue-box" hidden>
-      <h2>Các bài sẽ nghe</h2>
-      <ol id="queue"></ol>
-      <div class="actions">
-        <button type="button" class="primary" id="queue-play">Phát theo thứ tự</button>
-        <button type="button" class="quiet" id="queue-clear">Bỏ chọn hết</button>
-      </div>
-    </div>
+    <button type="button" class="play" id="queue-open">Nghe nhiều bài</button>
     <ul id="songs"></ul>
-    <p id="empty">Danh sách đang trống. Nhập tên một bài để bắt đầu.</p>
+    <p id="empty">Danh sách đang trống. Bấm dấu cộng rồi nhập tên một bài để bắt đầu.</p>
   </section>
   <section id="view-hoi-ai" hidden>
     <h1>Hỏi AI</h1>
@@ -121,6 +117,16 @@
     <p id="player-error" role="status"></p>
   </div>
 </aside>
+<dialog id="queue-box" aria-labelledby="queue-title">
+  <h2 id="queue-title">Nghe nhiều bài</h2>
+  <p id="queue-hint"></p>
+  <ul id="queue"></ul>
+  <div class="actions">
+    <button type="button" class="quiet" id="queue-close">Đóng</button>
+    <button type="button" class="quiet" id="queue-all">Chọn tất cả</button>
+    <button type="button" class="play" id="queue-play">Nghe</button>
+  </div>
+</dialog>
 <dialog id="confirm" aria-labelledby="confirm-text">
   <p id="confirm-text"></p>
   <div class="actions">
@@ -140,5 +146,6 @@
 <script src="awards-view.js"></script>
 <script src="backup.js"></script>
 <script src="app.js"></script>
+<script src="update.js"></script>
 </body>
 </html>

@@ -47,51 +47,68 @@
 
   const toggle = (id) => setQueue(queue.includes(id) ? queue.filter((x) => x !== id) : [...queue, id]);
 
-  function move(id, step) {
-    const ids = queued().map((s) => s.id);
-    const at = ids.indexOf(id);
-    [ids[at], ids[at + step]] = [ids[at + step], ids[at]];
-    setQueue(ids);
-    // Danh sách vừa vẽ lại: trả con trỏ về đúng bài để bấm tiếp được.
-    const row = $('queue').children[at + step];
-    (row.querySelector(step < 0 ? '.up:enabled' : '.down:enabled') || row.querySelector('button:enabled')).focus();
+  function hint(playable) {
+    if (!Player.allowed) return ['Bản này không phát được nhiều bài. Hãy mở ', opener('https://me-hao.vercel.app', 'ứng dụng chính thức'), '.'];
+    if (!playable) return ['Chưa có bài nào nghe được. Hãy thêm bài trước.'];
+    return ['Bấm vào từng bài theo thứ tự muốn nghe. Bấm lần nữa để bỏ chọn.'];
   }
 
-  function queueRow(song, i, all) {
-    const up = button('quiet up', 'Lên', () => move(song.id, -1), 'Đưa ' + song.name + ' lên trước');
-    const down = button('quiet down', 'Xuống', () => move(song.id, 1), 'Đưa ' + song.name + ' xuống sau');
-    up.disabled = i === 0;
-    down.disabled = i === all.length - 1;
-    const row = el('li', {},
-      el('span', { className: 'order', textContent: i + 1 }),
-      el('div', { className: 'name' }, song.name),
-      el('div', { className: 'actions' }, up, down, button('quiet', 'Bỏ', () => toggle(song.id), 'Bỏ chọn ' + song.name)));
-    if (Player.isPlaying(song.link)) row.setAttribute('aria-current', 'true');
-    return row;
-  }
-
-  // Chỉ vẽ lại phần đã chọn, không đụng tới ô đang sửa tên trong danh sách bài.
+  // Bảng chọn bài: số trên mỗi bài là thứ tự sẽ phát.
   function renderQueue() {
     const list = queued();
-    $('queue-box').hidden = !list.length;
-    $('queue-play').textContent = 'Phát ' + list.length + ' bài theo thứ tự';
-    $('queue').replaceChildren(...list.map(queueRow));
-    for (const pick of $('songs').querySelectorAll('.pick')) {
+    const playable = songs.filter((s) => Player.canPlay(s.link));
+    $('queue-hint').replaceChildren(...hint(playable.length));
+    // Giữ nguyên các nút khi chỉ đổi lựa chọn, để không mất vị trí cuộn và con trỏ.
+    const ids = playable.map((s) => s.id + s.name).join();
+    if ($('queue').dataset.ids !== ids) {
+      $('queue').dataset.ids = ids;
+      $('queue').replaceChildren(...playable.map((song) => {
+        const pick = el('button', { type: 'button', className: 'pick', onclick: () => toggle(song.id) }, el('span', { className: 'order' }), el('span', { textContent: song.name }));
+        pick.dataset.id = song.id;
+        return el('li', {}, pick);
+      }));
+    }
+    for (const pick of $('queue').querySelectorAll('.pick')) {
       const at = list.findIndex((s) => s.id === pick.dataset.id);
-      pick.textContent = at < 0 ? 'Chọn' : 'Đã chọn ' + (at + 1);
+      pick.firstChild.textContent = at < 0 ? '' : at + 1;
       pick.setAttribute('aria-pressed', at >= 0);
     }
+    $('queue-play').textContent = list.length ? 'Nghe ' + list.length + ' bài' : 'Nghe';
+    $('queue-play').disabled = !list.length;
+    $('queue-all').hidden = !playable.length;
+    $('queue-all').textContent = list.length === playable.length ? 'Bỏ chọn hết' : 'Chọn tất cả';
+    $('queue-open').hidden = !songs.length;
     Player.refresh();
   }
 
-  $('queue-play').onclick = () => playFrom(queued()[0].id, queued);
-  $('queue-clear').onclick = () => setQueue([]);
-  addEventListener('player-change', renderQueue);
+  $('queue-open').onclick = () => $('queue-box').showModal();
+  $('queue-close').onclick = () => $('queue-box').close();
+  $('queue-play').onclick = () => { $('queue-box').close(); playFrom(queued()[0].id, queued); };
+  $('queue-all').onclick = () => {
+    const rest = songs.filter((s) => Player.canPlay(s.link) && !queue.includes(s.id));
+    setQueue(rest.length ? [...queued(), ...rest].map((s) => s.id) : []);
+  };
 
-  function pickButton(song) {
-    const pick = button('quiet pick', 'Chọn', () => toggle(song.id), 'Chọn ' + song.name + ' để nghe theo thứ tự');
-    pick.dataset.id = song.id;
-    return pick;
+  // Sửa và Xóa ẩn sau nút “…”, mỗi lần chỉ mở ở một bài.
+  function moreButtons(song) {
+    const hidden = [
+      button('quiet extra', 'Sửa', () => { editing = song.id; render(); $('edit-name').focus(); }, 'Sửa ' + song.name),
+      button('quiet extra', 'Xóa', () => remove(song), 'Xóa ' + song.name),
+    ];
+    const more = button('quiet more', '…', () => {
+      const open = more.getAttribute('aria-expanded') !== 'true';
+      closeMore();
+      more.setAttribute('aria-expanded', open);
+      for (const b of hidden) b.hidden = !open;
+    }, 'Sửa hoặc xóa ' + song.name);
+    more.setAttribute('aria-expanded', 'false');
+    for (const b of hidden) b.hidden = true;
+    return [...hidden, more];
+  }
+
+  function closeMore() {
+    for (const b of $('songs').querySelectorAll('.extra')) b.hidden = true;
+    for (const b of $('songs').querySelectorAll('.more')) b.setAttribute('aria-expanded', 'false');
   }
 
   function songRow(song) {
@@ -103,9 +120,7 @@
         : button('primary', 'Chọn bài', () => search(song.name, song.id), 'Chọn bài cho ' + song.name),
       name,
       el('div', { className: 'actions' },
-        ...(Player.canPlay(song.link) ? [pickButton(song)] : []),
-        button('quiet', 'Sửa', () => { editing = song.id; render(); $('edit-name').focus(); }, 'Sửa ' + song.name),
-        button('quiet', 'Xóa', () => remove(song), 'Xóa ' + song.name)));
+        ...moreButtons(song)));
   }
 
   function editRow(song) {
@@ -150,8 +165,7 @@
     const old = songs.find((s) => s.id === replaceId);
     const same = songs.find((s) => s.link === song.link && s.id !== replaceId);
     if (same) return say('Bài này đã có trong danh sách: “' + same.name + '”.');
-    closePicker();
-    $('add-input').value = '';
+    showAdd(false);
     update(old ? songs.map((s) => (s.id === replaceId ? { ...s, ...song } : s)) : [{ id: newId(), ...song }, ...songs]);
   }
 
@@ -221,6 +235,21 @@
     update(songs.filter((s) => s.id !== song.id));
   }
 
+  // Ô thêm bài mở bằng nút dấu cộng. Danh sách trống thì mở sẵn.
+  function showAdd(open) {
+    closePicker();
+    $('add-input').value = '';
+    $('add-form').hidden = !open;
+    $('add-open').setAttribute('aria-expanded', open);
+  }
+
+  $('add-open').onclick = () => {
+    const open = $('add-form').hidden;
+    say('');
+    showAdd(open);
+    if (open) $('add-input').focus();
+  };
+
   // Tự tìm khi ngừng gõ một giây, để không tốn lượt tìm cho từng chữ.
   $('add-input').oninput = () => {
     if (!MusicSearch.live) return;
@@ -245,5 +274,6 @@
   };
 
   addEventListener('storage', () => { songs = Music.load(); queue = Music.loadQueue(); render(); });
+  showAdd(!songs.length);
   render();
 })();
