@@ -31,7 +31,9 @@
         [k, Object.fromEntries(Review.ITEMS.filter((i) => Number.isFinite(day[i.id])).map((i) => [i.id, day[i.id]]))])),
       awards: d.awards.map((a) => {
         if (a.file && !Awards.TYPES.includes(a.file.type)) throw new Error('bad file');
-        return { id: str(a.id), created: Number(a.created) || 0, title: str(a.title), year: str(a.year), kind: str(a.kind), note: str(a.note), file: a.file ? decode(a.file) : null };
+        const award = { id: str(a.id), created: Number(a.created) || 0, title: str(a.title), file: a.file ? decode(a.file) : null };
+        for (const field of ['name', 'date', 'year', 'kind', 'note']) if (a[field]) award[field] = str(a[field]);
+        return award;
       }),
     };
   }

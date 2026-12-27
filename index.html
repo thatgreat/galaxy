@@ -22,7 +22,7 @@
   <div class="extras">
     <div class="caption">Cá nhân</div>
     <a href="#danh-gia">Đánh giá</a>
-    <a href="#thanh-tich">Thành tích</a>
+    <a href="#thanh-tich">Thành tích nổi bật</a>
     <a href="#giai-tri">Giải trí</a>
   </div>
 </nav>
@@ -83,19 +83,17 @@
   </section>
   <section id="view-thanh-tich" hidden>
     <div class="head">
-      <div><h1>Thành tích học tập</h1><p>Xếp theo năm học.</p></div>
+      <h1>Thành tích nổi bật</h1>
       <button type="button" class="primary" id="award-add">Thêm thành tích</button>
     </div>
     <form id="award-form" hidden>
-      <label>Tên thành tích<input id="award-title" maxlength="200" autocomplete="off" placeholder="Ví dụ: Học sinh giỏi học kỳ 1"></label>
-      <label>Năm học<select id="award-year"></select></label>
-      <label>Loại<select id="award-kind"><option>Danh hiệu</option><option>Cuộc thi</option><option>Điểm số</option><option>Năng khiếu</option><option>Tiến bộ</option></select></label>
-      <label>Ghi chú<input id="award-note" maxlength="500" autocomplete="off"></label>
-      <label><span id="award-file-label">Ảnh hoặc PDF giấy khen</span><input id="award-file" type="file" accept="image/*,application/pdf"></label>
+      <label>Tên<input id="award-name" maxlength="60" autocomplete="off" placeholder="Tên của con"></label>
+      <label>Thành tích<input id="award-title" maxlength="200" autocomplete="off" placeholder="Ví dụ: Học sinh giỏi học kỳ 1"></label>
+      <label>Ngày<input id="award-date" type="date"></label>
       <div class="actions"><button class="primary" id="award-save">Lưu</button><button type="button" class="quiet" id="award-cancel">Hủy</button></div>
     </form>
     <p id="award-message" class="error" role="status"></p>
-    <div id="award-list"></div>
+    <ul id="award-list"></ul>
     <p id="award-empty">Chưa có thành tích nào. Bấm “Thêm thành tích” để ghi mục đầu tiên.</p>
   </section>
   <section id="view-giai-tri" hidden>

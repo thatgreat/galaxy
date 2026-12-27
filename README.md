@@ -5,7 +5,7 @@
 - **Nghe nhạc:** tìm bài trên YouTube, nghe thử, xác nhận đúng rồi lưu. Bấm để phát ngay trong ứng dụng bằng trình phát của YouTube, hết bài tự sang bài kế tiếp. Nút “Nghe nhiều bài” cho chọn các bài theo thứ tự muốn nghe.
 - **Học tập:** xem video theo môn ngay trong ứng dụng, có phụ đề tiếng Việt. Hiện có môn Sinh học từ kênh Amoeba Sisters. Cần khóa YouTube API như phần tìm bài hát.
 - **Đánh giá:** ghi năm mục mỗi ngày, xem cả tuần.
-- **Thành tích:** lưu theo năm học, kèm ảnh hoặc PDF giấy khen.
+- **Thành tích nổi bật:** tên, thành tích và ngày, mới nhất ở trên.
 - **Giải trí:** video kênh Dr. Binocs, mỗi lượt xem 5 phút rồi nghỉ 60 phút. Đổi hai số này ở đầu `fun-view.js`.
 - **Sao lưu (đã ẩn khỏi menu):** mở thẳng địa chỉ `#sao-luu` để xuất và khôi phục toàn bộ dữ liệu bằng một tệp.
 
