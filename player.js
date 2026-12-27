@@ -4,21 +4,7 @@ const Player = (() => {
   // Trang xem trước trong Claude và tệp mở trực tiếp không nhúng được YouTube: link sẽ mở YouTube Music như thường.
   const allowed = !window.claude && /^https?:$/.test(location.protocol);
   const videoId = (link) => new URL(link).searchParams.get('v');
-  let api = false, failed = false, seeking = false, player = null, ready = false, current = null, list = null, skip = null;
-  const waiting = [];
-
-  if (allowed) {
-    // Bấm nghe trước khi trình phát tải xong thì bài sẽ phát ngay khi tải xong.
-    window.onYouTubeIframeAPIReady = () => { api = true; if (current && !player) create(videoId(current.link)); for (const w of waiting) w.done(); };
-    document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { failed = true; if (current) showError(); for (const w of waiting) w.error(); } }));
-  }
-
-  // Cho màn hình khác dùng chung thư viện trình phát của YouTube.
-  function whenReady(done, error) {
-    if (api) done();
-    else if (failed || !allowed) error();
-    else waiting.push({ done, error });
-  }
+  let seeking = false, player = null, ready = false, current = null, list = null, skip = null;
 
   const canPlay = (link) => allowed && Boolean(link && videoId(link));
 
@@ -36,9 +22,8 @@ const Player = (() => {
     document.body.classList.add('playing');
     showTime(0, 0);
     showPlaying(false);
-    if (failed) showError();
-    else if (ready) player.loadVideoById(id);
-    else if (api && !player) create(id);
+    if (ready) player.load(id);
+    else if (!player) create(id);
     changed();
     return true;
   }
@@ -75,46 +60,47 @@ const Player = (() => {
   }
 
   setInterval(() => {
-    if (ready && current && !seeking) showTime(player.getCurrentTime() || 0, player.getDuration() || 0);
+    if (ready && current && !seeking) showTime(player.time(), player.duration());
   }, 500);
 
-  $('player-toggle').onclick = () => { if (ready) playing ? player.pauseVideo() : player.playVideo(); };
+  $('player-toggle').onclick = () => { if (ready) playing ? player.pause() : player.play(); };
   $('player-seek').oninput = () => { seeking = true; $('player-time').textContent = clock($('player-seek').value) + ' / ' + clock($('player-seek').max); };
-  $('player-seek').onchange = () => { seeking = false; if (ready) player.seekTo(Number($('player-seek').value), true); };
+  $('player-seek').onchange = () => { seeking = false; if (ready) player.seek(Number($('player-seek').value)); };
 
   function showError() {
     $('player-error').replaceChildren('Bài này không phát được ở đây. ', el('a', { href: current.link, target: '_blank', rel: 'noopener', textContent: 'Mở trong YouTube Music' }));
   }
 
   function create(id) {
-    player = new YT.Player('player-frame', {
-      width: '100%', height: '100%', videoId: id,
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0 },
-      events: {
-        onReady: () => {
-          ready = true;
-          if (!current) return player.stopVideo();
-          if (videoId(current.link) !== id) player.loadVideoById(videoId(current.link));
-          else player.playVideo();
-        },
-        onStateChange: (e) => {
-          showPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
-          if (e.data === YT.PlayerState.ENDED && current && list && list.has(1)) list.go(1);
-        },
-        // Bài bị chặn nhúng: báo lỗi rồi tự sang bài kế tiếp sau 5 giây.
-        onError: () => {
-          if (!current) return;
-          showError();
-          clearTimeout(skip);
-          skip = setTimeout(() => { if (list && list.has(1)) list.go(1); }, 5000);
-        },
+    player = Embed.create($('player-frame'), id, { autoplay: 1, playsinline: 1, rel: 0, controls: 0 }, {
+      onReady: () => {
+        ready = true;
+        if (!current) return player.stop();
+        if (videoId(current.link) !== id) player.load(videoId(current.link));
+        else player.play();
+      },
+      onStateChange: (state) => {
+        showPlaying(state === Embed.State.PLAYING || state === Embed.State.BUFFERING);
+        if (state === Embed.State.ENDED && current && list && list.has(1)) list.go(1);
+      },
+      // Bài bị chặn nhúng: báo lỗi rồi tự sang bài kế tiếp sau 5 giây.
+      onError: () => {
+        if (!current) return;
+        showError();
+        clearTimeout(skip);
+        skip = setTimeout(() => { if (list && list.has(1)) list.go(1); }, 5000);
+      },
+      // Bỏ khung hỏng để lần bấm sau thử lại từ đầu.
+      onBlocked: () => {
+        player = null;
+        if (current) $('player-error').replaceChildren(Embed.blockedText() + ' ', el('button', { type: 'button', className: 'quiet', textContent: 'Thử lại', onclick: () => { if (current) play(current, list); } }));
       },
     });
   }
 
   function close() {
     if (!current) return;
-    if (ready) player.stopVideo();
+    if (ready) player.stop();
     clearTimeout(skip);
     current = list = null;
     $('player').hidden = true;
@@ -123,5 +109,5 @@ const Player = (() => {
   }
 
   $('player-close').onclick = close;
-  return { allowed, whenReady, canPlay, play, refresh, close, isPlaying: (link) => Boolean(current) && current.link === link };
+  return { allowed, canPlay, play, refresh, close, isPlaying: (link) => Boolean(current) && current.link === link };
 })();

@@ -21,26 +21,25 @@
     $('learn-title').textContent = video.title;
     $('learn-player').scrollIntoView({ block: 'start' });
     say();
-    if (ready) player.loadVideoById(video.id);
-    else if (!player) Player.whenReady(create, () => say('Không mở được trình phát. ', outside('https://www.youtube.com/watch?v=' + video.id, 'Xem trên YouTube')));
+    if (ready) player.load(video.id);
+    else if (!player) create(video.id);
     render();
   }
 
-  function create() {
-    if (player || !current) return;
-    const first = current.id;
-    player = new YT.Player('learn-frame', {
-      width: '100%', height: '100%', videoId: first,
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, hl: 'vi', cc_load_policy: 1, cc_lang_pref: 'vi' },
-      events: {
-        onReady: () => {
-          ready = true;
-          if (!current) player.stopVideo();
-          else if (current.id !== first) player.loadVideoById(current.id);
-        },
-        onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) Player.close(); },
-        onApiChange: translate,
-        onError: () => { if (current) say('Video này không xem được ở đây. ', outside('https://www.youtube.com/watch?v=' + current.id, 'Xem trên YouTube')); },
+  function create(first) {
+    player = Embed.create($('learn-frame'), first, { autoplay: 1, playsinline: 1, rel: 0, hl: 'vi', cc_load_policy: 1, cc_lang_pref: 'vi' }, {
+      onReady: () => {
+        ready = true;
+        if (!current) player.stop();
+        else if (current.id !== first) player.load(current.id);
+      },
+      onStateChange: (state) => { if (state === Embed.State.PLAYING) Player.close(); },
+      onCaptions: translate,
+      onError: () => { if (current) say('Video này không xem được ở đây. ', outside('https://www.youtube.com/watch?v=' + current.id, 'Xem trên YouTube')); },
+      // Bỏ khung hỏng để lần bấm sau thử lại từ đầu.
+      onBlocked: () => {
+        player = null;
+        if (current) say(Embed.blockedText() + ' ', el('button', { type: 'button', className: 'quiet', textContent: 'Thử lại', onclick: () => { if (current) watch(current); } }));
       },
     });
   }
@@ -48,17 +47,15 @@
   // Video không có phụ đề tiếng Việt thì nhờ YouTube dịch tự động từ tiếng Anh.
   // YouTube không ghi tùy chọn này trong tài liệu, nên nếu hỏng thì chỉ mất phần dịch.
   function translate() {
-    try {
-      const tracks = player.getOption('captions', 'tracklist') || [];
-      const english = tracks.find((t) => t.languageCode.startsWith('en'));
-      if (!english || tracks.some((t) => t.languageCode === 'vi')) return;
-      player.setOption('captions', 'track', { languageCode: english.languageCode, translationLanguage: { languageCode: 'vi', languageName: 'Vietnamese' } });
-    } catch { /* vẫn còn phụ đề tiếng Anh */ }
+    const tracks = player.tracks();
+    const english = tracks.find((t) => t.languageCode.startsWith('en'));
+    if (!english || tracks.some((t) => t.languageCode === 'vi')) return;
+    player.setTrack({ languageCode: english.languageCode, translationLanguage: { languageCode: 'vi', languageName: 'Vietnamese' } });
   }
 
   function close() {
     current = null;
-    if (ready) player.stopVideo();
+    if (ready) player.stop();
     $('learn-player').hidden = true;
     render();
   }
@@ -66,7 +63,7 @@
   // --- Danh sách video ---
   function card(video) {
     const open = el('button', { type: 'button', className: 'video', onclick: () => watch(video) },
-      el('img', { src: 'https://i.ytimg.com/vi/' + video.id + '/mqdefault.jpg', alt: '', loading: 'lazy', width: 320, height: 180 }),
+      el('img', { src: 'anh-video/' + video.id, alt: '', loading: 'lazy', width: 320, height: 180 }),
       el('span', { textContent: video.title }), el('small', { textContent: clock(video.seconds) }));
     if (current && current.id === video.id) open.setAttribute('aria-current', 'true');
     return open;

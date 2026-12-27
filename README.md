@@ -35,3 +35,7 @@ Hoặc mở https://galaxy-gia-dinh.vercel.app/galaxy.mobileconfig bằng Safari
 Khi chưa có khóa, vẫn thêm bài được bằng cách dán link YouTube.
 
 Danh sách mục đánh giá nằm ở đầu tệp `review.js`.
+
+## Máy của trẻ bị chặn YouTube
+
+Nhạc và video phát qua `youtube-nocookie.com`, không cần mở `youtube.com`. Chỉ cần cho phép `youtube-nocookie.com` và `googlevideo.com`. Mã nằm trong `embed.js`.

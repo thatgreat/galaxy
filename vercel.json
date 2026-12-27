@@ -20,5 +20,11 @@
   "alias": [
     "me-hao.vercel.app",
     "galaxy-gia-dinh.vercel.app"
+  ],
+  "rewrites": [
+    {
+      "source": "/anh-video/:id([\\w-]{11})",
+      "destination": "https://i.ytimg.com/vi/:id/mqdefault.jpg"
+    }
   ]
 }
