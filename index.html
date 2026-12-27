@@ -29,6 +29,10 @@
 <main>
   <p id="update" role="status" hidden>Đã có bản mới. <button type="button" class="primary" id="update-now">Cập nhật ngay</button></p>
   <section id="view-nhac">
+    <div id="banner" hidden>
+      <img src="icons/nam-moi.svg" alt="" width="1200" height="260">
+      <div><strong id="banner-title"></strong><span id="banner-text"></span></div>
+    </div>
     <div class="head">
       <h1>Nghe nhạc</h1>
       <button type="button" class="primary add" id="add-open" aria-label="Thêm bài hát" title="Thêm bài hát" aria-controls="add-form" aria-expanded="false">+</button>
@@ -128,6 +132,7 @@
   </div>
 </dialog>
 <script src="ui.js"></script>
+<script src="banner.js"></script>
 <script src="player.js"></script>
 <script src="music.js"></script>
 <script src="music-search.js"></script>
