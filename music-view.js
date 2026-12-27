@@ -13,12 +13,21 @@
   const button = (className, textContent, onclick, label) => el('button', { type: 'button', className, textContent, onclick, ...(label && { label }) });
   const opener = (link, text, props) => el('a', { href: link, target: '_blank', rel: 'noopener', textContent: text, ...props });
 
+  // Phát một bài trong danh sách, hết bài thì tự sang bài có link kế tiếp.
+  function playFrom(id) {
+    const song = songs.find((s) => s.id === id);
+    return Boolean(song) && Player.play(song, () => {
+      const next = songs.slice(songs.findIndex((s) => s.id === id) + 1).find((s) => s.link);
+      if (next) playFrom(next.id);
+    });
+  }
+
   function songRow(song) {
     const name = el('div', { className: 'name' }, song.name);
     name.append(el('small', { textContent: song.link ? song.channel || '' : 'Chưa chọn đúng bài' }));
     return el('li', {},
       song.link
-        ? opener(song.link, 'Nghe', { className: 'play', label: 'Nghe ' + song.name })
+        ? opener(song.link, 'Nghe', { className: 'play', label: 'Nghe ' + song.name, onclick: (e) => { if (playFrom(song.id)) e.preventDefault(); } })
         : button('primary', 'Chọn bài', () => search(song.name, song.id), 'Chọn bài cho ' + song.name),
       name,
       el('div', { className: 'actions' },
@@ -73,7 +82,10 @@
   function resultRow(item, replaceId) {
     const confirm = button('primary', 'Đúng bài này, lưu', () => store({ name: item.title, channel: item.channel, link: item.link }, replaceId), 'Đúng bài này, lưu ' + item.title);
     confirm.disabled = true;
-    const listen = opener(item.link, 'Nghe thử', { className: 'play', label: 'Nghe thử ' + item.title, onclick: () => { confirm.disabled = false; } });
+    const listen = opener(item.link, 'Nghe thử', { className: 'play', label: 'Nghe thử ' + item.title, onclick: (e) => {
+      confirm.disabled = false;
+      if (Player.play({ name: item.title, link: item.link })) e.preventDefault();
+    } });
     return el('li', {}, listen, el('div', { className: 'name' }, item.title, el('small', { textContent: item.channel })), confirm);
   }
 
@@ -122,7 +134,9 @@
   }
 
   async function remove(song) {
-    if (await confirmDelete(song.name)) update(songs.filter((s) => s.id !== song.id));
+    if (!await confirmDelete(song.name)) return;
+    if (Player.isPlaying(song.link)) Player.close();
+    update(songs.filter((s) => s.id !== song.id));
   }
 
   $('add-form').onsubmit = (e) => {
