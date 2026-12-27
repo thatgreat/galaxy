@@ -8,8 +8,6 @@
   const say = (...content) => $('learn-message').replaceChildren(...content);
   const outside = (href, textContent) => el('a', { href, target: '_blank', rel: 'noopener', textContent });
   const clock = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  // Bỏ dấu để gõ "te bao" vẫn thấy "Tế Bào".
-  const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
   let videos = null, player = null, ready = false, current = null;
 
@@ -71,8 +69,8 @@
 
   function render() {
     if (!videos) return;
-    const words = plain($('learn-search').value).split(/\s+/).filter(Boolean);
-    const found = videos.filter((v) => words.every((w) => plain(v.title + ' ' + v.original).includes(w)));
+    const match = matcher($('learn-search').value);
+    const found = videos.filter((v) => match(v.title + ' ' + v.original));
     const group = (name, items) => (items.length ? [el('h3', { textContent: name + ' (' + items.length + ')' }), el('div', { className: 'cards' }, ...items.map(card))] : []);
     $('learn-list').replaceChildren(
       ...group('Có tên tiếng Việt', found.filter((v) => v.vietnamese)),

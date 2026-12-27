@@ -37,15 +37,19 @@
       <h1>Nghe nhạc</h1>
       <button type="button" class="primary add" id="add-open" aria-label="Thêm bài hát" title="Thêm bài hát" aria-controls="add-form" aria-expanded="false">+</button>
     </div>
-    <form id="add-form">
-      <input id="add-input" aria-label="Tên bài hát, câu gợi nhớ hoặc link" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
+    <form id="add-form" hidden>
+      <label for="add-input">Thêm bài mới từ YouTube</label>
+      <input id="add-input" placeholder="Tên bài, một câu trong bài, hoặc dán link" autocomplete="off" maxlength="500">
       <button class="primary">Tìm bài</button>
     </form>
     <p id="message" class="error" role="status"></p>
     <div id="picker" aria-live="polite"></div>
-    <button type="button" class="play" id="queue-open">Nghe nhiều bài</button>
+    <div id="list-tools">
+      <button type="button" class="play" id="queue-open">Nghe nhiều bài</button>
+      <input type="search" id="find" aria-label="Tìm trong danh sách đã lưu" placeholder="Tìm trong danh sách đã lưu" autocomplete="off" maxlength="200">
+    </div>
     <ul id="songs"></ul>
-    <p id="empty">Danh sách đang trống. Bấm dấu cộng rồi nhập tên một bài để bắt đầu.</p>
+    <p id="empty" role="status"></p>
   </section>
   <section id="view-hoc-tap" hidden>
     <h1>Học tập</h1>

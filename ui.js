@@ -27,3 +27,10 @@ function confirmDelete(name) {
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
   });
 }
+
+// Tìm không phân biệt dấu và hoa thường: gõ "te bao" vẫn thấy "Tế Bào". Trả về hàm kiểm tra một đoạn chữ.
+function matcher(query) {
+  const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return (text) => words.every((w) => plain(text).includes(w));
+}

@@ -25,8 +25,15 @@ form { display: flex; flex-wrap: wrap; gap: 10px; }
 #banner strong { display: block; font-size: 28px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 #banner span { display: block; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--yellow); }
 
-#add-form { margin-top: 20px; }
-.add { width: 52px; min-height: 52px; padding: 0; font-size: 30px; font-weight: 500; line-height: 1; }
+#add-form { margin-top: 20px; padding: 18px 20px 20px; border-radius: 16px; background: #E9EBFB; }
+#add-form label { flex: 1 1 100%; font-size: 18px; font-weight: 700; }
+.add { position: relative; width: 72px; height: 72px; padding: 0; font-size: 0; }
+.add::before, .add::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34px; height: 6px; border-radius: 3px; background: currentColor; transition: transform .2s; }
+.add::after { transform: rotate(90deg); }
+/* Đang mở ô thêm bài: dấu cộng xoay thành dấu đóng. */
+.add[aria-expanded=true]::before { transform: rotate(45deg); }
+.add[aria-expanded=true]::after { transform: rotate(135deg); }
+@media (prefers-reduced-motion: reduce) { .add::before, .add::after { transition: none; } }
 .more { width: 46px; font-size: 20px; font-weight: 800; line-height: 1; }
 #add-input { flex: 1 1 280px; }
 input, select { min-height: 48px; padding: 0 14px; border: 1.5px solid #8B889C; border-radius: 12px; background: #fff; font-size: 16px; }
@@ -51,7 +58,8 @@ li label { flex: 1 1 260px; display: grid; gap: 6px; font-weight: 600; }
 li form .actions { flex: 1 1 100%; }
 
 #update { margin-bottom: 20px; font-weight: 600; }
-#queue-open { margin: 12px 0 8px; }
+#list-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 8px; }
+#find { flex: 1 1 240px; }
 #queue-box { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); }
 #queue-box[open] { display: flex; flex-direction: column; }
 #queue-box h2 { margin: 0 0 8px; }
@@ -89,7 +97,7 @@ section > p { max-width: 65ch; }
 #review-week [aria-current] .bar { background: var(--blue); }
 #review-week [aria-current] { font-weight: 700; }
 
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 #award-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: end; gap: 16px; margin-top: 24px; padding: 22px; border-radius: 18px; background: #FFF3C4; }
 #award-form label { display: grid; gap: 6px; font-weight: 600; }
 #award-form input, #award-form select { width: 100%; font-weight: 400; }

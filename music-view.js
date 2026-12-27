@@ -166,6 +166,7 @@
     const same = songs.find((s) => s.link === song.link && s.id !== replaceId);
     if (same) return say('Bài này đã có trong danh sách: “' + same.name + '”.');
     showAdd(false);
+    if (!old) $('find').value = '';
     update(old ? songs.map((s) => (s.id === replaceId ? { ...s, ...song } : s)) : [{ id: newId(), ...song }, ...songs]);
   }
 
@@ -223,8 +224,13 @@
   }
 
   function render() {
-    $('songs').replaceChildren(...songs.map((s) => (s.id === editing ? editRow(s) : songRow(s))));
-    $('empty').hidden = songs.length > 0;
+    const match = matcher($('find').value);
+    const shown = songs.filter((s) => s.id === editing || match(s.name + ' ' + (s.channel || '')));
+    $('songs').replaceChildren(...shown.map((s) => (s.id === editing ? editRow(s) : songRow(s))));
+    $('find').hidden = !songs.length;
+    $('empty').textContent = shown.length ? '' : songs.length
+      ? 'Không có bài nào khớp trong danh sách đã lưu. Bấm dấu cộng để thêm bài mới.'
+      : 'Danh sách đang trống. Bấm dấu cộng để thêm bài đầu tiên.';
     renderQueue();
   }
 
@@ -235,20 +241,18 @@
     update(songs.filter((s) => s.id !== song.id));
   }
 
-  // Ô thêm bài mở bằng nút dấu cộng. Danh sách trống thì mở sẵn.
+  // Ô thêm bài chỉ hiện sau khi bấm nút dấu cộng.
   function showAdd(open) {
     closePicker();
     $('add-input').value = '';
     $('add-form').hidden = !open;
     $('add-open').setAttribute('aria-expanded', open);
+    if (open) $('add-input').focus();
   }
 
-  $('add-open').onclick = () => {
-    const open = $('add-form').hidden;
-    say('');
-    showAdd(open);
-    if (open) $('add-input').focus();
-  };
+  $('add-open').onclick = () => { say(''); showAdd($('add-form').hidden); };
+
+  $('find').oninput = render;
 
   // Tự tìm khi ngừng gõ một giây, để không tốn lượt tìm cho từng chữ.
   $('add-input').oninput = () => {
@@ -274,6 +278,5 @@
   };
 
   addEventListener('storage', () => { songs = Music.load(); queue = Music.loadQueue(); render(); });
-  showAdd(!songs.length);
   render();
 })();
