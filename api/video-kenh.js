@@ -33,10 +33,10 @@ module.exports = async (req, res) => {
     const ids = await playlist(uploads.replace(/^UU/, 'UULF')).catch(() => playlist(uploads));
     const pages = [];
     for (let i = 0; i < ids.length; i += 50) pages.push(ids.slice(i, i + 50));
-    const details = await Promise.all(pages.map((page) => get('videos', { part: 'snippet,contentDetails,status', hl: 'vi', id: page.join(',') })));
+    const details = await Promise.all(pages.map((page) => get('videos', { part: 'snippet,contentDetails,status,localizations', hl: 'vi', id: page.join(',') })));
     const videos = details.flatMap((d) => d.items).filter((v) => v.status.embeddable && v.snippet.liveBroadcastContent === 'none').map((v) => {
       const [, h = 0, m = 0, s = 0] = v.contentDetails.duration.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/) || [];
-      return { id: v.id, title: v.snippet.localized.title, seconds: h * 3600 + m * 60 + Number(s) };
+      return { id: v.id, title: v.snippet.localized.title, original: v.snippet.title, vietnamese: Boolean(v.localizations && v.localizations.vi), seconds: h * 3600 + m * 60 + Number(s) };
     });
     // Kênh ít khi có video mới, nên dùng lại danh sách trong một ngày.
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');

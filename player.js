@@ -5,11 +5,19 @@ const Player = (() => {
   const allowed = !window.claude && /^https?:$/.test(location.protocol);
   const videoId = (link) => new URL(link).searchParams.get('v');
   let api = false, failed = false, seeking = false, player = null, ready = false, current = null, list = null, skip = null;
+  const waiting = [];
 
   if (allowed) {
     // Bấm nghe trước khi trình phát tải xong thì bài sẽ phát ngay khi tải xong.
-    window.onYouTubeIframeAPIReady = () => { api = true; if (current && !player) create(videoId(current.link)); };
-    document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { failed = true; if (current) showError(); } }));
+    window.onYouTubeIframeAPIReady = () => { api = true; if (current && !player) create(videoId(current.link)); for (const w of waiting) w.done(); };
+    document.head.append(el('script', { src: 'https://www.youtube.com/iframe_api', onerror: () => { failed = true; if (current) showError(); for (const w of waiting) w.error(); } }));
+  }
+
+  // Cho màn hình khác dùng chung thư viện trình phát của YouTube.
+  function whenReady(done, error) {
+    if (api) done();
+    else if (failed || !allowed) error();
+    else waiting.push({ done, error });
   }
 
   const canPlay = (link) => allowed && Boolean(link && videoId(link));
@@ -105,6 +113,7 @@ const Player = (() => {
   }
 
   function close() {
+    if (!current) return;
     if (ready) player.stopVideo();
     clearTimeout(skip);
     current = list = null;
@@ -114,5 +123,5 @@ const Player = (() => {
   }
 
   $('player-close').onclick = close;
-  return { allowed, canPlay, play, refresh, close, isPlaying: (link) => Boolean(current) && current.link === link };
+  return { allowed, whenReady, canPlay, play, refresh, close, isPlaying: (link) => Boolean(current) && current.link === link };
 })();

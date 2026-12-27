@@ -4,6 +4,7 @@
 
 - **Nghe nhạc:** tìm bài trên YouTube, nghe thử, xác nhận đúng rồi lưu. Bấm để phát ngay trong ứng dụng bằng trình phát của YouTube, hết bài tự sang bài kế tiếp. Chọn được nhiều bài và xếp thứ tự muốn nghe.
 - **Hỏi AI:** mở trang riêng để bố mẹ hỏi bằng tài khoản Claude của mình.
+- **Học tập:** xem video theo môn ngay trong ứng dụng, có phụ đề tiếng Việt. Hiện có môn Sinh học từ kênh Amoeba Sisters. Cần khóa YouTube API như phần tìm bài hát.
 - **Đánh giá:** ghi năm mục mỗi ngày, xem cả tuần.
 - **Thành tích:** lưu theo năm học, kèm ảnh hoặc PDF giấy khen.
 - **Sao lưu:** xuất và khôi phục toàn bộ dữ liệu bằng một tệp.
